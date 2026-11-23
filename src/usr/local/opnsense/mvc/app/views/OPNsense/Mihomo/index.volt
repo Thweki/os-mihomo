@@ -73,12 +73,12 @@
                     $box.html('<div class="alert alert-warning">'
                         + '<i class="fa fa-power-off fa-fw"></i> '
                         + ('<b>' + {{ lang._('The service is not enabled at boot.') | json_encode }} + '</b> ')
-                        + ({{ lang._('Use %sSettings%s to enable it, then start it from the controls in the page header.') | format('<a href="/ui/mihomo/settings">', '</a>') | json_encode }})
+                        + '<a href="/ui/mihomo/settings">' + {{ lang._('Settings') | json_encode }} + '</a>'
                         + '</div>');
                 } else if (data['status'] === 'stopped') {
                     $box.html('<div class="alert alert-danger">'
                         + '<i class="fa fa-stop-circle fa-fw"></i> '
-                        + ({{ lang._('The service is stopped. Use the start button in the page header to bring it up.') | json_encode }})
+                        + ({{ lang._('Service stopped.') | json_encode }})
                         + '</div>');
                 } else {
                     $box.empty();
@@ -148,7 +148,7 @@
             gTrafficChart.update('none');
             $('#traffic-history-note').text(samples.length < 2
                 ? {{ lang._('Waiting for traffic samples.') | json_encode }}
-                : {{ lang._('History is collected while this page is open. Gaps indicate missing samples.') | json_encode }});
+                : '');
         }
 
         $('#traffic-range').on('change', function () {
@@ -1076,7 +1076,7 @@
             overviewPoller.setPaused(paused);
             $(this).text(paused ? {{ lang._('Resume statistics') | json_encode }} : {{ lang._('Pause statistics') | json_encode }});
             $('#overview-polling-state').text(paused
-                ? {{ lang._('Statistics auto refresh is paused. In-flight reads may finish; actions can still refresh results. Other panels remain live.') | json_encode }}
+                ? {{ lang._('Statistics paused.') | json_encode }}
                 : '');
         });
         const groupsPoller = new MihomoUI.Poller(loadGroups, 15000);
@@ -1137,7 +1137,7 @@
         <div class="checkbox">
             <label for="compact-overview" title="{{ lang._('Browser-only layout preference. Turn off to forget it.') }}">
                 <input type="checkbox" id="compact-overview" aria-controls="mihomo-overview">
-                {{ lang._('Compact overview (experimental)') }}
+                {{ lang._('Compact view') }}
             </label>
         </div>
         <div id="mihomo-service-state"></div>
@@ -1170,15 +1170,20 @@
     <span>{{ lang._('Downloaded') }}: <span id="stat-download">—</span></span>
     <span>{{ lang._('Uploaded') }}: <span id="stat-upload">—</span></span>
     <span id="traffic-totals-note" class="text-muted" role="status">{{ lang._('Core totals') }}</span>
-    <button type="button" id="reset-traffic-totals" class="btn btn-xs btn-default" disabled title="{{ lang._('Reset displayed totals from the latest sample. Reloading restores core totals.') }}">{{ lang._('Reset displayed totals') }}</button>
-    <button type="button" id="restore-traffic-totals" class="btn btn-xs btn-default" disabled>{{ lang._('Show core totals') }}</button>
-    <label for="traffic-totals-bytes" style="font-weight:normal; margin:0;">
-        <input type="checkbox" id="traffic-totals-bytes"> {{ lang._('Show totals in bytes') }}
-    </label>
     <span>{{ lang._('Core version') }}: <span id="mihomo-version">—</span></span>
     <span title="{{ lang._('Verified core process age in hours:minutes:seconds, sampled every 30 seconds. Hours may exceed 24.') }}">{{ lang._('Core uptime') }}: <span id="stat-uptime">—</span></span>
     <span title="{{ lang._('Recorded after a verified service start or restart during this boot. Failed starts and file saves do not change it. External controller reloads are not tracked.') }}">{{ lang._('Last successful start / reload') }}: <span id="stat-last-reload">—</span></span>
     <span title="{{ lang._('Runtime top-level rules; rule-provider contents are not expanded. Refreshed every 30 seconds while this page is visible.') }}">{{ lang._('Loaded routing rules') }}: <span id="stat-rules">—</span></span>
+    <details>
+        <summary>{{ lang._('Counter options') }}</summary>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+            <button type="button" id="reset-traffic-totals" class="btn btn-xs btn-default" disabled title="{{ lang._('Reset displayed totals from the latest sample. Reloading restores core totals.') }}">{{ lang._('Reset displayed totals') }}</button>
+            <button type="button" id="restore-traffic-totals" class="btn btn-xs btn-default" disabled>{{ lang._('Show core totals') }}</button>
+            <label for="traffic-totals-bytes" style="font-weight:normal; margin:0;">
+                <input type="checkbox" id="traffic-totals-bytes"> {{ lang._('Show totals in bytes') }}
+            </label>
+        </div>
+    </details>
 </div></section></div>
 
 <div class="row">
@@ -1187,7 +1192,7 @@
             <div style="padding:12px 14px; display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
                 <i class="fa fa-area-chart text-muted"></i> <b>{{ lang._('Traffic') }}</b>
                 <span style="margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-                    <label for="traffic-range" style="font-weight:normal; margin:0;">{{ lang._('Time range') }}</label>
+                    <label for="traffic-range" class="sr-only">{{ lang._('Time range') }}</label>
                     <select id="traffic-range" class="form-control" style="width:auto;">
                         <option value="60">{{ lang._('Last minute') }}</option>
                         <option value="300">{{ lang._('Last 5 minutes') }}</option>
@@ -1203,12 +1208,16 @@
                     </select>
                 </span>
             </div>
-            <p id="mode-hint" class="text-muted" role="status" style="padding:0 14px;"></p>
             <div style="padding: 12px;">
                 <div id="traffic-chart-container" style="height: 200px;">
                     <canvas id="traffic-chart" role="img" aria-label="{{ lang._('Download and upload rates') }}"></canvas>
                 </div>
-                <p class="text-muted" id="traffic-history-note" role="status" style="margin-top:10px;"></p>
+                <p class="text-muted" id="traffic-history-note" role="status"></p>
+                <details>
+                    <summary>{{ lang._('Chart help') }}</summary>
+                    <p id="mode-hint" class="text-muted" role="status"></p>
+                    <p class="text-muted">{{ lang._('History is collected while this page is open. Gaps indicate missing samples.') }}</p>
+                </details>
             </div>
         </div>
     </section>
@@ -1220,7 +1229,10 @@
     <section class="col-xs-12">
         <div class="content-box" style="padding:12px 14px;">
             <h4>{{ lang._('Client traffic') }}</h4>
-            <p class="text-muted">{{ lang._('Top 10 source IPs by bytes transferred on currently active connections. Closed connections are excluded; this is not a usage history.') }}</p>
+            <details>
+                <summary>{{ lang._('Details') }}</summary>
+                <p class="text-muted">{{ lang._('Top 10 source IPs by bytes transferred on currently active connections. Closed connections are excluded; this is not a usage history.') }}</p>
+            </details>
             <div class="table-responsive" id="client-traffic">
                 <p class="text-muted">{{ lang._('Loading …') }}</p>
             </div>
@@ -1234,24 +1246,25 @@
             <div style="padding: 12px 14px; ">
                 <i class="fa fa-sitemap text-muted"></i> <b>{{ lang._('Proxy Groups') }}</b>
                 <button type="button" id="stop-proxy-tests" class="btn btn-xs btn-default pull-right" aria-describedby="proxy-test-state" disabled>{{ lang._('Stop tests') }}</button>
-                <button type="button" id="export-selections" class="btn btn-xs btn-default pull-right">{{ lang._('Export selections (JSON)') }}</button>
+                <button type="button" id="export-selections" class="btn btn-xs btn-default pull-right" title="{{ lang._('Export selections (JSON)') }}" aria-label="{{ lang._('Export selections (JSON)') }}"><i class="fa fa-download fa-fw" aria-hidden="true"></i></button>
             </div>
-            <div style="padding:0 12px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-                <label for="proxy-node-order" style="font-weight:normal; margin:0;">{{ lang._('Node order') }}</label>
-                <select id="proxy-node-order" class="form-control" style="width:auto;" aria-describedby="proxy-node-order-note proxy-node-delay-order-note">
+            <div style="padding:0 12px 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <label for="proxy-filter" class="sr-only">{{ lang._('Filter proxy names') }}</label>
+                <input type="search" id="proxy-filter" class="form-control" style="width:auto;" placeholder="{{ lang._('Filter proxy names') }}" aria-controls="proxy-groups" autocomplete="off">
+                <button type="button" id="proxy-filter-clear" class="btn btn-default" title="{{ lang._('Clear filter') }}" aria-label="{{ lang._('Clear filter') }}"><i class="fa fa-times fa-fw" aria-hidden="true"></i></button>
+                <label for="proxy-node-order" class="sr-only">{{ lang._('Node order') }}</label>
+                <select id="proxy-node-order" class="form-control" style="width:auto;">
                     <option value="config">{{ lang._('Configuration order') }}</option>
                     <option value="name-asc">{{ lang._('Name (A–Z)') }}</option>
                     <option value="name-desc">{{ lang._('Name (Z–A)') }}</option>
                     <option value="delay-asc">{{ lang._('Last delay: fastest first') }}</option>
                     <option value="delay-desc">{{ lang._('Last delay: slowest first') }}</option>
                 </select>
-                <span id="proxy-node-order-note" class="text-muted">{{ lang._('Favorites stay first. Name order uses natural numbers and ignores case. Resets on page reload.') }}</span>
-                <span id="proxy-node-delay-order-note" class="text-muted">{{ lang._('Uses the last recorded delay, which may be old. Failed and untested nodes sort last within each section. Sorting does not run tests or change selections.') }}</span>
+                <span id="proxy-filter-state" class="text-muted" role="status"></span>
             </div>
             <div style="padding:0 12px;">
                 <b>{{ lang._('Proxy latency summary') }}</b>
                 <p id="proxy-health-summary" role="status">{{ lang._('Loading …') }}</p>
-                <p class="text-muted">{{ lang._('Latest recorded results across all groups, not live availability. The name filter does not change these counts. Groups and built-in actions are excluded.') }}</p>
             </div>
             <p id="selection-export-state" class="text-muted" role="status" style="padding:0 12px;"></p>
             <div id="selection-export-panel" hidden style="padding:0 12px 12px;">
@@ -1260,9 +1273,7 @@
                 <textarea id="selection-export-text" class="form-control" rows="10" readonly spellcheck="false" aria-describedby="selection-export-help"></textarea>
                 <button type="button" id="selection-export-dismiss" class="btn btn-xs btn-default">{{ lang._('Dismiss') }}</button>
             </div>
-            <div class="checkbox" style="padding:0 12px;">
-                <label><input type="checkbox" id="auto-test-latency" aria-describedby="auto-test-help"> {{ lang._('Automatically test latency on overview load (experimental)') }}</label>
-                <p id="auto-test-help" class="help-block">{{ lang._('Off by default. Remembered for this tab. Tests each proxy once per visit, up to three at a time. Sends probe traffic; disabling or hiding the page stops queued tests. In-flight tests finish.') }}</p>
+            <div style="padding:0 12px;">
                 <button type="button" id="test-all-groups" class="btn btn-xs btn-default" disabled title="{{ lang._('Test all nodes in every displayed group, including collapsed groups') }}">
                     <i class="fa fa-bolt" aria-hidden="true"></i> {{ lang._('Test all groups') }}
                 </button>
@@ -1274,7 +1285,8 @@
                 <textarea id="proxy-copy-text" class="form-control" rows="3" readonly spellcheck="false"></textarea>
                 <button id="proxy-copy-dismiss" type="button" class="btn btn-xs btn-default">{{ lang._('Dismiss') }}</button>
             </div>
-            <div id="proxy-snapshots" style="padding:0 12px;">
+            <details id="proxy-snapshots" style="padding:0 12px;">
+                <summary>{{ lang._('Saved snapshots') }}</summary>
                 <p class="text-muted">{{ lang._('Save manual Selector groups as named snapshots (up to 20). Stored only in this browser for this firewall address. Restore checks availability before changing live selections; configuration files and automatic groups are not saved.') }}</p>
                 <div class="form-inline">
                     <label for="proxy-snapshot-name">{{ lang._('Snapshot name') }}</label>
@@ -1286,29 +1298,27 @@
                     <button id="proxy-snapshot-delete" type="button" class="btn btn-default">{{ lang._('Delete snapshot') }}</button>
                 </div>
                 <p id="proxy-snapshot-state" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;"></p>
-            </div>
-            <p class="text-muted" style="padding:0 12px;">{{ lang._('Recent latency: up to 10 controller tests, oldest first. Each chart has its own scale; crosses mark timeouts. Hover for values. No extra tests are run.') }}</p>
-            <p class="text-muted" style="padding:0 12px;">{{ lang._('Star groups to pin them first, or proxies to pin them first in each group. Favorites are saved in this browser; routing is unchanged.') }}</p>
-            <p class="text-muted" style="padding:0 12px;">{{ lang._('Resume automatic selection clears a manual override in a URLTest or Fallback group and returns control to its configured policy.') }}</p>
-            <p id="proxy-favorites-state" class="text-muted" role="status" style="padding:0 12px;"></p>
-            <div class="form-inline" style="padding:0 12px;">
-                <label for="proxy-filter">{{ lang._('Filter proxy names') }}</label>
-                <input type="search" id="proxy-filter" class="form-control" aria-controls="proxy-groups" aria-describedby="proxy-filter-help" autocomplete="off" />
-                <button type="button" id="proxy-filter-clear" class="btn btn-default">{{ lang._('Clear filter') }}</button>
-                <span id="proxy-filter-state" class="text-muted" role="status"></span>
-                <p id="proxy-filter-help" class="help-block">{{ lang._('Case-insensitive name substring. Group latency tests still cover all nodes in the group.') }}</p>
-            </div>
-            <div class="form-inline" style="padding:0 12px;">
-                <label><input type="checkbox" id="proxy-show-hidden" aria-controls="proxy-groups" aria-describedby="proxy-hide-help" /> {{ lang._('Show hidden proxies') }}</label>
-                <span class="text-muted" role="status">{{ lang._('Names marked hidden') }}: <span id="proxy-hidden-count">0</span></span>
-                <button type="button" id="proxy-restore-all" class="btn btn-default" disabled>{{ lang._('Restore all proxies') }}</button>
-                <p id="proxy-hide-help" class="help-block">{{ lang._('Hiding changes only this page. Selected entries stay visible when they match the name filter. Routing and group latency tests are unchanged.') }}</p>
-            </div>
-            <div style="padding:0 12px;">
+            </details>
+            <details style="margin:0 12px;">
+                <summary>{{ lang._('Latency tests') }}</summary>
+                <label><input type="checkbox" id="auto-test-latency" aria-describedby="auto-test-help"> {{ lang._('Automatically test latency on overview load (experimental)') }}</label>
+                <p id="auto-test-help" class="help-block">{{ lang._('Off by default. Remembered for this tab. Tests each proxy once per visit, up to three at a time. Sends probe traffic; disabling or hiding the page stops queued tests. In-flight tests finish.') }}</p>
                 <label><input type="checkbox" id="proxy-autoswitch"> {{ lang._('Automatically select the fastest proxy after a group test (experimental)') }}</label>
                 <p class="text-muted">{{ lang._('Off by default; enabled only for this page visit. Applies to Selector groups and fresh group tests. Direct, reject and nested groups are excluded. A submitted switch cannot be cancelled.') }}</p>
-                <p id="proxy-autoswitch-state" class="text-muted" role="status"></p>
-            </div>
+            </details>
+            <p id="proxy-autoswitch-state" class="text-muted" role="status" style="padding:0 12px;"></p>
+            <details style="margin:0 12px;">
+                <summary>{{ lang._('Proxy display options') }}</summary>
+                <div class="form-inline" style="padding:8px 0;">
+                    <label><input type="checkbox" id="proxy-show-hidden" aria-controls="proxy-groups"> {{ lang._('Show hidden proxies') }} (<span id="proxy-hidden-count">0</span>)</label>
+                    <button type="button" id="proxy-restore-all" class="btn btn-xs btn-default" disabled>{{ lang._('Restore all proxies') }}</button>
+                </div>
+                <p class="text-muted">{{ lang._('Stars pin favorites in this browser. Hidden nodes and sorting reset on reload.') }}</p>
+                <p class="text-muted">{{ lang._('Latency shows the last test. Filtering and hiding nodes do not change group tests or routing.') }}</p>
+                <p class="text-muted">{{ lang._('Recent latency: up to 10 controller tests, oldest first. Each chart has its own scale; crosses mark timeouts. Hover for values. No extra tests are run.') }}</p>
+                <p class="text-muted">{{ lang._('Resume automatic selection clears a manual override in a URLTest or Fallback group and returns control to its configured policy.') }}</p>
+            </details>
+            <p id="proxy-favorites-state" class="text-muted" role="status" style="padding:0 12px;"></p>
             <form id="proxy-note-editor" hidden style="padding:0 12px;">
                 <label for="proxy-note-text">{{ lang._('Local proxy note') }}: <span id="proxy-note-name" style="overflow-wrap:anywhere;"></span></label>
                 <input id="proxy-note-text" type="text" maxlength="160" class="form-control" aria-describedby="proxy-note-help" autocomplete="off">
@@ -1349,7 +1359,10 @@
                         <option value="process">{{ lang._('Process') }}</option>
                     </select>
                 </div>
-                <p id="connection-search-help" class="help-block">{{ lang._('Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection.') }}</p>
+                <details>
+                    <summary>{{ lang._('Filter help') }}</summary>
+                    <p id="connection-search-help" class="help-block">{{ lang._('Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection.') }}</p>
+                </details>
                 <div id="close-visible-state" class="text-muted" role="status" aria-live="polite"></div>
                 <div class="table-responsive">
                 <table id="grid-connections" class="table table-condensed table-hover table-striped table-responsive" data-editDialog="">

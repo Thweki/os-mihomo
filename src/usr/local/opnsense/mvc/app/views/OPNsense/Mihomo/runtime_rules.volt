@@ -74,7 +74,10 @@
     });
 </script>
 <div class="content-box" style="padding:12px;">
-    <p class="text-muted">{{ lang._('Search the loaded top-level Mihomo rules by type, value or proxy target. Position preserves controller order. This is a text search, not a routing simulation; rule-set contents are not expanded.') }}</p>
+    <details>
+        <summary>{{ lang._('Filter help') }}</summary>
+        <p class="text-muted">{{ lang._('Search the loaded top-level Mihomo rules by type, value or proxy target. Position preserves controller order. This is a text search, not a routing simulation; rule-set contents are not expanded.') }}</p>
+    </details>
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;">
         <label for="runtime-rule-search">{{ lang._('Search runtime rules') }}</label>
         <input id="runtime-rule-search" type="search" class="form-control" style="width:auto; flex:1 1 200px;" aria-controls="runtime-rule-table">

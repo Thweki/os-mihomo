@@ -477,12 +477,6 @@
                         '<i class="fa ' + icon + ' fa-fw"></i> ' + escapeHtml(w['text'] || '')
                     ));
                 });
-                if (!warnings.length) {
-                    $warn.append($('<div>').addClass('alert alert-success').css('margin-bottom', '6px')
-                        .html('<i class="fa fa-check-circle fa-fw"></i> '
-                            + ({{ lang._('No obvious DNS path problems.') | json_encode }})));
-                }
-
                 const $body = $('#dns-iface-body').empty();
                 const rows = data['interfaces'] || [];
                 rows.forEach(function (r) {
@@ -515,7 +509,7 @@
                             ? '<i class="fa fa-check text-success"></i>'
                             : '<i class="fa fa-minus text-muted"></i>'))
                         .append($('<td>').html(dnsBadge(kind, pathText)))
-                        .append($('<td>').addClass('text-muted').text(r['note'] || '')));
+                        .append($('<td>').addClass('text-muted').text(r['path'] === 'unbound' ? '' : r['note'] || '')));
                 });
                 if (!rows.length) {
                     $body.append($('<tr>').append($('<td colspan="6">').addClass('text-muted').text('—')));
@@ -1002,7 +996,7 @@
 <div class="tab-content content-box">
     <div id="settings" class="tab-pane fade in active">
         {{ partial("layout_partials/base_form",['fields':formSettings,'id':'frm_Settings'])}}
-        <details open style="padding: 12px 14px;">
+        <details style="padding: 12px 14px;">
             <summary>{{ lang._('Recent settings applies') }}</summary>
             <p class="text-muted">{{ lang._('Latest 10 attempts on this page, newest first. Reloading clears this list. Field names describe submitted edits, not confirmed file changes. Values are not retained. YAML edits and other operators are not included.') }}</p>
             <div class="table-responsive">
@@ -1040,9 +1034,10 @@
                 <tbody id="dns-iface-body"></tbody>
             </table>
 
-            <p class="text-muted" style="margin-top: 8px;">
-                {{ lang._('mihomo DNS is only used on interfaces whose traffic is policy-routed into the TUN device. Other interfaces keep using Unbound. Plain DNS on port 53 is hijacked; DoH/DoT and IPv6 DNS are not.') }}
-            </p>
+            <details>
+                <summary>{{ lang._('DNS path details') }}</summary>
+                <p class="text-muted">{{ lang._('mihomo DNS is only used on interfaces whose traffic is policy-routed into the TUN device. Other interfaces keep using Unbound. Plain DNS on port 53 is hijacked; DoH/DoT and IPv6 DNS are not.') }}</p>
+            </details>
 
             <div class="text-right">
                 <button class="btn btn-default btn-sm" id="dns-refresh" type="button">
@@ -1054,13 +1049,8 @@
     <div id="config" class="tab-pane fade in">
         <div style="padding: 12px 14px;">
             <h4>{{ lang._('YAML editor') }}</h4>
-            <p class="text-muted">{{ lang._('Edit the full configuration here. DNS upstream options are available in the advanced form.') }}</p>
             <button type="button" class="btn btn-default btn-sm" id="advanced-dns">{{ lang._('DNS upstream options') }}</button>
-            <div class="alert alert-info" style="margin-top:12px; margin-bottom:10px;">
-                <i class="fa fa-info-circle fa-fw"></i>
-                {{ lang._('Validated with mihomo -t before it replaces the active file; the previous file is kept as a backup.') }}
-                <span class="pull-right" id="config-info"></span>
-            </div>
+            <p id="config-info" class="text-muted" role="status"></p>
             <textarea id="config-editor" readonly aria-label="{{ lang._('YAML configuration') }}" class="form-control" rows="26" spellcheck="false"
                       style="width: 100%; max-width: 100%; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 13px; white-space: pre; overflow-wrap: normal; resize: vertical;"></textarea>
             <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">

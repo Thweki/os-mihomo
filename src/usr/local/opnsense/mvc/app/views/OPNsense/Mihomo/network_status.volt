@@ -113,17 +113,17 @@ $(document).ready(function () {
         <small class="network-read-state text-muted" role="status">{{ lang._('Loading …') }}</small>
         <span style="margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <a href="/ui/mihomo/settings#compare">{{ lang._('Configuration comparison') }}</a>
-            <button type="button" class="network-details-toggle btn btn-default btn-sm" aria-expanded="false">{{ lang._('Rule details') }}</button>
-            <button type="button" class="network-refresh btn btn-default btn-sm">{{ lang._('Refresh') }}</button>
+            <button type="button" class="network-details-toggle btn btn-default btn-sm" aria-controls="{{ network_id }}-details" aria-expanded="false">{{ lang._('Rule details') }}</button>
+            <button type="button" class="network-refresh btn btn-default btn-sm" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}"><i class="fa fa-refresh fa-fw" aria-hidden="true"></i></button>
         </span>
     </div>
     <div class="table-responsive"><table class="table table-condensed table-hover">
         <thead><tr><th>{{ lang._('Interface') }}</th><th>TCP → TUN</th><th>UDP → TUN</th><th>{{ lang._('Configured DNS path') }}</th></tr></thead>
         <tbody class="network-rows"><tr><td colspan="4">{{ lang._('Loading …') }}</td></tr></tbody>
     </table></div>
-    <p class="text-muted">{{ lang._('Loaded PF rules are shown here. Rule order, exceptions and core policies still affect traffic. DNS paths describe the configuration, not a client query test.') }}</p>
-    <p class="text-muted">{{ lang._('Rules without an interface limit are listed separately and may also match these interfaces. Check their source and destination conditions in Rule details.') }}</p>
-    <div class="network-details hidden table-responsive">
+    <div id="{{ network_id }}-details" class="network-details hidden table-responsive">
+        <p class="text-muted">{{ lang._('Loaded PF rules are shown here. Rule order, exceptions and core policies still affect traffic. DNS paths describe the configuration, not a client query test.') }}</p>
+        <p class="text-muted">{{ lang._('Rules without an interface limit may match multiple interfaces.') }}</p>
         <p class="network-copy-state text-muted" role="status" aria-live="polite"></p>
         <table class="table table-condensed table-hover"><thead><tr>
             <th>{{ lang._('Device') }}</th><th>{{ lang._('Protocol') }}</th><th>{{ lang._('Source') }}</th>

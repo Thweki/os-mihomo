@@ -62,16 +62,6 @@
         /* 下拉选项由接口在返回行数据时一并给出（见 get_rule 的 asDialogChoices）：
            框架的 setFormData 需要「选项字典」形状，纯字符串会让它抛异常、对话框打不开。 */
 
-        /* TUN 没开时在页面上提醒一句 */
-        ajaxGet('/api/mihomo/routing/options', {}, function (data, status) {
-            if (status !== 'success') {
-                return;
-            }
-            if (!data.tun_enabled) {
-                $('#policyTunHint').removeClass('hidden');
-            }
-        });
-
         /* 一行状态：绑定关系 + 网络侧 */
         function loadState() {
             ajaxGet('/api/mihomo/routing/status', {}, function (data, status) {
@@ -81,12 +71,8 @@
                 const parts = (data.rows || []).map(function (row) {
                     return row.interface + ' → ' + (row.target || 'DIRECT') + ' · ' + stateText(row);
                 });
-                $('#routeState').text(parts.length ? parts.join('　') : ({{ lang._('nothing bound') | json_encode }}))
-                    .toggleClass('text-muted', parts.length === 0);
-                $('#policyEmptyHint').toggleClass('hidden', parts.length > 0);
-                $('#routeNotes').text(
-                    data.tun_enabled ? '' : '（' + ({{ lang._('TUN off') | json_encode }}) + '）'
-                );
+                $('#routeState').text(parts.join('　'));
+                $('#policyTunHint').toggleClass('hidden', !!data.tun_enabled);
             });
         }
 
@@ -325,27 +311,21 @@
 <div class="content-box __mb">
     <div id="policyTunHint" class="alert alert-warning hidden" style="margin-bottom:10px;">
         <i class="fa fa-exclamation-triangle fa-fw"></i>
-        {{ lang._('TUN mode is off: the bindings below stay inactive until it is on. Enable it in Settings.') }}
-    </div>
-    <div id="policyEmptyHint" class="alert alert-info hidden" style="margin-bottom:0;">
-        <i class="fa fa-info-circle fa-fw"></i>
-        {{ lang._('Nothing is bound yet — click Add, pick an interface and a proxy group, then Apply.') }}
+        {{ lang._('TUN is off. Bindings are inactive.') }} <a href="/ui/mihomo/settings">{{ lang._('Settings') }}</a>
     </div>
     {{ partial('layout_partials/base_bootgrid_table', formGridPolicy) }}
 </div>
 
 <p class="text-muted">
-    <span id="routeState"></span><span id="routeNotes"></span>
+    <span id="routeState"></span>
 </p>
 <p class="text-muted">
     <i class="fa fa-info-circle fa-fw"></i>
-    <a href="/ui/mihomo/settings#dnsstatus">{{ lang._('See DNS status for which interface uses mihomo DNS.') }}</a>
+    <a href="/ui/mihomo/settings#dnsstatus">{{ lang._('DNS status') }}</a>
 </p>
 
-<div class="content-box __mb">
-    <header class="content-box-header">
-        <h3>{{ lang._('Configuration history') }}</h3>
-    </header>
+<details class="content-box __mb" style="padding:12px 14px;">
+    <summary>{{ lang._('Configuration history') }}</summary>
     <table class="table table-condensed table-hover">
         <thead>
         <tr>
@@ -359,7 +339,7 @@
     <div class="text-right">
         <button class="btn btn-xs btn-default" id="historyRefreshAct" type="button">{{ lang._('Refresh') }}</button>
     </div>
-</div>
+</details>
 
 <section class="grid-bottom-reserve __mt">
     <div class="alert content-box" style="display: flex; align-items: center; margin-bottom: 0;">

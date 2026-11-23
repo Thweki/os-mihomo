@@ -25,8 +25,8 @@
             const changed = $('[id="mihomo.subscription.url"]').val() !== savedUrl || $('[id="mihomo.subscription.secret"]').val() !== savedSecret;
             $('#saveAct').prop('disabled', savePending || !savedVersion || !changed);
             $('#runAct').prop('disabled', savePending || !savedVersion || !taskKnown || taskRunning || changed || !savedUrl);
-            $('#subscription-edit-state').text(changed ? {{ lang._('Save subscription settings before submitting an update.') | json_encode }}
-                : !savedUrl ? {{ lang._('Set a subscription URL in Settings to enable updates.') | json_encode }} : '');
+            $('#subscription-edit-state').text(changed ? {{ lang._('Save changes to enable updates.') | json_encode }}
+                : !savedUrl ? {{ lang._('Enter a subscription URL.') | json_encode }} : '');
         }
         function refreshTask(done) {
             ajaxGet('/api/mihomo/subscription/status', {}, function (data, status) {
@@ -56,7 +56,6 @@
                 savedVersion = data.version || '';
                 envFile = data.envFile || '';
                 updateSubmitState();
-                $('#env-file').text(data['envFile'] || '');
                 if (!data['scriptAvailable']) {
                     $('#sub-unavailable').show();
                 }
@@ -168,10 +167,15 @@
     <dl class="dl-horizontal" style="margin-bottom:10px;">
         <dt>{{ lang._('Status') }}</dt><dd id="subscription-task-state" role="status">{{ lang._('Loading …') }}</dd>
         <dt>{{ lang._('Last successful update') }}</dt><dd id="subscription-last-success">—</dd>
-        <dt>{{ lang._('Last completion') }}</dt><dd id="subscription-last-finish">—</dd>
-        <dt>{{ lang._('Exit code') }}</dt><dd id="subscription-exit">—</dd>
     </dl>
-    <p class="text-muted">{{ lang._('Times use the device time zone. Results come from the retained task log; older records may have been rotated.') }}</p>
+    <details>
+        <summary>{{ lang._('Task details') }}</summary>
+        <dl class="dl-horizontal">
+            <dt>{{ lang._('Last completion') }}</dt><dd id="subscription-last-finish">—</dd>
+            <dt>{{ lang._('Exit code') }}</dt><dd id="subscription-exit">—</dd>
+        </dl>
+        <p class="text-muted">{{ lang._('Times use the device time zone. Results come from the retained task log; older records may have been rotated.') }}</p>
+    </details>
 </div></section></div>
 <div class="row">
     <section class="col-xs-12">
@@ -184,40 +188,27 @@
 
 <div class="row">
     <section class="col-xs-12">
-        <div class="alert alert-warning">
-            <i class="fa fa-exclamation-triangle fa-fw"></i>
-            {{ lang._('Updating the subscription rebuilds config.yaml from the subscription template, so manual edits are replaced. The current file is backed up as config.yaml.bak.sub_* first.') }}
-        </div>
-    </section>
-</div>
-
-<div class="row">
-    <section class="col-xs-12">
         <div class="content-box">
-            <div style="padding: 12px 14px; ">
-                <i class="fa fa-link text-muted"></i> <b>{{ lang._('Subscription Management') }}</b>
-                <span class="pull-right text-muted" style="font-size: 11px;" id="env-file"></span>
-            </div>
             <div style="padding: 14px;">
                 <form id="frm_Subscription" class="form-inline">
                     <div class="form-group">
                         <label class="control-label" for="mihomo.subscription.url">{{ lang._('Subscription URL') }}</label>
                         <input type="text" id="mihomo.subscription.url" class="form-control" size="60" autocomplete="off"
-                               placeholder="{{ lang._('Enter HTTP or HTTPS subscription URL') }}">
+                               placeholder="https://…">
                     </div>
                     <div class="form-group" style="margin-left: 15px;">
                         <label class="control-label" for="mihomo.subscription.secret">{{ lang._('Access Secret') }}</label>
-                        <input type="password" id="mihomo.subscription.secret" class="form-control" size="30" autocomplete="off"
-                               placeholder="{{ lang._('Enter dashboard access secret') }}">
+                        <input type="password" id="mihomo.subscription.secret" class="form-control" size="30" autocomplete="off">
                     </div>
                     <p id="subscription-edit-state" class="text-muted" role="status" style="margin-top:10px;"></p>
                     <div style="margin-top: 12px;">
                         <button type="button" class="btn btn-primary" id="saveAct" disabled><i class="fa fa-save fa-fw"></i> {{ lang._('Save Settings') }}</button>
-                        <button type="button" class="btn btn-success" id="runAct" disabled><i class="fa fa-refresh fa-fw"></i> {{ lang._('Update subscription') }}</button>
+                        <button type="button" class="btn btn-success" id="runAct" aria-describedby="subscription-update-warning" disabled><i class="fa fa-refresh fa-fw"></i> {{ lang._('Update subscription') }}</button>
                         <label style="font-weight: normal; margin-left: 12px;">
                             <input type="checkbox" id="restart-after-update"> {{ lang._('Restart service after a successful update') }}
                         </label>
                     </div>
+                    <p id="subscription-update-warning" class="text-warning"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ lang._('Updating replaces manual YAML edits. A backup is saved.') }}</p>
                 </form>
             </div>
         </div>
