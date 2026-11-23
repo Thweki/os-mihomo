@@ -501,6 +501,12 @@
             });
         });
 
+        let autoSwitchGeneration = 0;
+        const $autoSwitch = $('#proxy-autoswitch').prop('checked', false);
+        function cancelAutoSwitch() { autoSwitchGeneration++; }
+        $autoSwitch.on('change', cancelAutoSwitch);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAutoSwitch(); } });
+        window.addEventListener('pagehide', cancelAutoSwitch);
         $('#proxy-groups').on('click', '.cmd-collapse-group', function () {
             const name = $(this).attr('data-group');
             if (collapsedGroups.has(name)) { collapsedGroups.delete(name); }
@@ -514,8 +520,14 @@
             renderedGroups = null;
             if (latestGroups) { renderGroups(latestGroups); }
         });
-        function testNodes(names, automatic) {
-            if (testing || snapshotBusy || !names.length) { return; }
+        function testNodes(names, groupName, automatic) {
+            if (testing || selecting || snapshotBusy || !names.length) { return; }
+            const group = groupName && latestGroups?.ready
+                ? (latestGroups.groups || []).find(item => MihomoUI.decodeApiText(item.name) === groupName) : null;
+            const autoSwitch = $autoSwitch.prop('checked') && group && group.type === 'Selector';
+            const generation = autoSwitchGeneration, delays = new Map();
+            const cancelled = () => generation !== autoSwitchGeneration || document.hidden || !$autoSwitch.prop('checked');
+            $('#proxy-autoswitch-state').empty();
             testing = true;
             $('#proxy-groups .cmd-test, #proxy-groups .cmd-test-group').prop('disabled', true);
             $('#stop-proxy-tests').prop('disabled', false);
@@ -531,11 +543,7 @@
                 $('#proxy-test-state').text(message);
             };
             progress({completed: 0, total: names.length, failed: 0});
-            latencyBatch = MihomoUI.runLimited(names, 3, function (name, done) {
-                ajaxCall('/api/mihomo/dashboard/test_delay', {name: name}, function (data, status) {
-                    done(status === 'success' && data && data.status === 'ok');
-                });
-            }, progress, function (state) {
+            const finish = function (state) {
                 testing = false;
                 latencyBatch = null;
                 $('#stop-proxy-tests').prop('disabled', true);
@@ -544,24 +552,62 @@
                 }
                 $('#proxy-groups .cmd-test, #proxy-groups .cmd-test-group').prop('disabled', false);
                 groupsPoller.refresh();
+            };
+            const skipped = function (state) {
+                $('#proxy-autoswitch-state').text({{ lang._('Automatic switch skipped: cancelled, changed group, failed read, or no faster responding proxy.') | json_encode }});
+                finish(state);
+            };
+            latencyBatch = MihomoUI.runLimited(names, 3, function (name, done) {
+                ajaxCall('/api/mihomo/dashboard/test_delay', {name: name}, function (data, status) {
+                    if (status === 'success' && data && data.status === 'ok') { delays.set(name, data.delay); }
+                    done(status === 'success' && data && data.status === 'ok');
+                });
+            }, progress, function (state) {
+                if (!autoSwitch) { finish(state); return; }
+                if (state.cancelled || cancelled()) { skipped(state); return; }
+                const member = MihomoUI.fastestProxy(group, delays);
+                if (member === null) { skipped(state); return; }
+                // Check membership and selection again after probing, before a live write.
+                ajaxGet('/api/mihomo/dashboard/proxies', {}, function (data, status) {
+                    const current = status === 'success' && data && data.ready
+                        && (data.groups || []).find(item => MihomoUI.decodeApiText(item.name) === groupName);
+                    if (cancelled() || selecting || !current
+                        || MihomoUI.proxyGroupSignature(current) !== MihomoUI.proxyGroupSignature(group)) { skipped(state); return; }
+                    selecting = true; groupsRevision++;
+                    $('#proxy-groups .cmd-select').prop('disabled', true);
+                    ajaxCall('/api/mihomo/dashboard/select_proxy', {group: groupName, member: member}, function (result, resultStatus) {
+                        selecting = false; groupsRevision++;
+                        $('#proxy-groups .cmd-select').prop('disabled', false);
+                        if (resultStatus === 'success' && result && result.status === 'ok') {
+                            $('#dashboard-action-state').empty();
+                            $('#proxy-autoswitch-state').text({{ lang._('Automatically selected') | json_encode }} + ': ' + groupName + ' → ' + member);
+                        } else { actionFailed(result); }
+                        finish(state);
+                    });
+                });
             }, automatic ? () => autoTestEnabled && !autoTestCancelled && !document.hidden : undefined);
         }
         $('#stop-proxy-tests').on('click', function () {
             if (!testing || !latencyBatch) { return; }
             $(this).prop('disabled', true);
+            cancelAutoSwitch();
             latencyBatch.cancel();
         });
         $('#proxy-groups').on('click', '.cmd-test', function () { testNodes([$(this).attr('data-name')]); });
         $('#proxy-groups').on('click', '.cmd-test-group', function () {
             // Filtering and collapsing only change the view, never the group probe scope.
             const groups = latestGroups && latestGroups.ready ? latestGroups.groups || [] : [];
-            testNodes(MihomoUI.fullProxyGroupTestNames(groups, $(this).attr('data-group'), favorites, nodeOrder));
+            const groupName = $(this).attr('data-group');
+            testNodes(MihomoUI.fullProxyGroupTestNames(groups, groupName, favorites, nodeOrder), groupName);
         });
         $('#proxy-groups').on('click', '.cmd-select', function () {
             if (selecting || snapshotBusy) { return; }
             selecting = true; groupsRevision++;
+            if (selecting) { return; }
+            cancelAutoSwitch();
+            selecting = true;
             const $button = $(this), $item = $button.closest('li');
-            $button.prop('disabled', true);
+            $('#proxy-groups .cmd-select').prop('disabled', true);
             ajaxCall('/api/mihomo/dashboard/select_proxy', {group: $item.attr('data-group'), member: $item.attr('data-member')}, function (data, status) {
                 selecting = false; groupsRevision++;
                 $button.prop('disabled', false);
@@ -591,7 +637,7 @@
                     const names = MihomoUI.automaticTestNames(data.groups || []);
                     if (names.length) {
                         autoTestAttempted = true;
-                        testNodes(names, true);
+                        testNodes(names, null, true);
                     }
                 }
             });
@@ -1065,6 +1111,11 @@
                 <span class="text-muted" role="status">{{ lang._('Names marked hidden') }}: <span id="proxy-hidden-count">0</span></span>
                 <button type="button" id="proxy-restore-all" class="btn btn-default" disabled>{{ lang._('Restore all proxies') }}</button>
                 <p id="proxy-hide-help" class="help-block">{{ lang._('Hiding changes only this page. Selected entries stay visible when they match the name filter. Routing and group latency tests are unchanged.') }}</p>
+            </div>
+            <div style="padding:0 12px;">
+                <label><input type="checkbox" id="proxy-autoswitch"> {{ lang._('Automatically select the fastest proxy after a group test (experimental)') }}</label>
+                <p class="text-muted">{{ lang._('Off by default; enabled only for this page visit. Applies to Selector groups and fresh group tests. Direct, reject and nested groups are excluded. A submitted switch cannot be cancelled.') }}</p>
+                <p id="proxy-autoswitch-state" class="text-muted" role="status"></p>
             </div>
             <div style="padding: 12px;" id="proxy-groups">
                 <div class="text-muted">{{ lang._('Loading …') }}</div>
