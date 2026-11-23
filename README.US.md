@@ -15,7 +15,7 @@ Open **VPN → Proxy Suite** after installation.
 
 | Page | Capabilities |
 | --- | --- |
-| Mihomo overview | Live rates, traffic totals, active connections, process memory, current forwarding, proxy groups, latency tests, runtime mode and service status |
+| Mihomo overview | Live rates, traffic totals, active connections, loaded routing rule count, process memory, current forwarding, proxy groups, latency tests, runtime mode and service status |
 | Settings | Native forms, write locks, change previews and discard, reapply, advanced options, YAML editing and validation, configuration comparison and DNS status |
 | Policy Routing | Current forwarding and rule details; interface policies, change previews, network bindings, configuration history and restore |
 | Subscription | Submit updates; view task state, last success, exit code and execution logs |
@@ -30,6 +30,8 @@ In **Log File**, choose **Log severity** to show one exact level (Debug, Info, W
 In **Log File**, clear **Wrap lines** to keep each log entry on one line and scroll horizontally; enable it to fit long lines to the panel, including long URLs. Wrapping starts enabled on each page visit. The choice survives filtering, refreshes and source changes during that visit. It only changes the display: line counts, selected text and downloads retain the original logical lines. If you are at the bottom, toggling keeps the newest entries in view.
 
 In **Log File**, select **Hide timestamps** to make messages easier to scan; clear it to restore timestamps instantly, even with auto refresh paused. This hides recognized leading core (`time="…"`) and subscription (`[YYYY-MM-DD HH:MM:SS]`) timestamps only. Unknown formats and dates inside messages stay visible. Filtering still searches the full original lines, and downloads retain timestamps. The choice lasts for this page visit across refreshes and source changes; reloading shows timestamps again.
+
+**Loaded routing rules** in the overview summary counts top-level entries returned by the running Mihomo controller, including rule-provider references counted once each; it does not expand provider contents or count PF firewall rules. The count refreshes every 30 seconds while the page is visible. An empty list shows **0**; failed or malformed reads show **Unavailable**. The count describes loaded rules even in Global or Direct mode, not rule matches or traffic activity.
 
 Traffic charts cover the last **1 minute, 5 minutes, 15 minutes or 1 hour**, with values shown to one decimal place. Samples are collected while the overview is open, and missing samples leave gaps. There is no background long-term traffic storage. Charts follow the active OPNsense theme without a separate theme switch.
 

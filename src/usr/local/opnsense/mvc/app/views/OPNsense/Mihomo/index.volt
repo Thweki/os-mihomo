@@ -212,6 +212,14 @@
             const config = data['config'] || {};
             renderClients(runtime.ready && controller.alive ? runtime.clients : null);
 
+            if (!runtime.ready || !controller.alive) {
+                $('#stat-rules').text({{ lang._('Unavailable') | json_encode }});
+                lastMetadata = 0;
+            } else if (Object.prototype.hasOwnProperty.call(runtime, 'ruleCount')) {
+                $('#stat-rules').text(Number.isSafeInteger(runtime.ruleCount) && runtime.ruleCount >= 0
+                    ? fmtCount(runtime.ruleCount) : {{ lang._('Unavailable') | json_encode }});
+            }
+
             $('#stat-connections').text(fmtCount(runtime['connections']));
             latestTotals = runtime;
             trafficTotals.update(runtime['downloadTotal'], runtime['uploadTotal'], runtime['ready'] && controller['alive']);
@@ -251,6 +259,8 @@
                     trafficTotals.update(null, null, false);
                     renderTrafficTotals();
                     renderClients(null);
+                    $('#stat-rules').text({{ lang._('Unavailable') | json_encode }});
+                    lastMetadata = 0;
                     trafficHistory.add(Date.now(), null, null, false);
                     $('#stat-rate-down, #stat-rate-up').text('—');
                     drawTraffic();
@@ -1169,6 +1179,7 @@
     <span>{{ lang._('Core version') }}: <span id="mihomo-version">—</span></span>
     <span title="{{ lang._('Verified core process age in hours:minutes:seconds, sampled every 30 seconds. Hours may exceed 24.') }}">{{ lang._('Core uptime') }}: <span id="stat-uptime">—</span></span>
     <span title="{{ lang._('Recorded after a verified service start or restart during this boot. Failed starts and file saves do not change it. External controller reloads are not tracked.') }}">{{ lang._('Last successful start / reload') }}: <span id="stat-last-reload">—</span></span>
+    <span title="{{ lang._('Runtime top-level rules; rule-provider contents are not expanded. Refreshed every 30 seconds while this page is visible.') }}">{{ lang._('Loaded routing rules') }}: <span id="stat-rules">—</span></span>
 </div></section></div>
 
 <div class="row">

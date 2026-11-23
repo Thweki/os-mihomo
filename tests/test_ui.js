@@ -967,7 +967,8 @@ for (const [row, expected, path] of [
     assert.deepEqual(rendered, {tag: 'span', attrs: {title: path}, text: expected}, 'Process names and paths use text nodes with one decode');
 }
 console.log('Connection search scope requests, controls and safe process rendering: all checks passed');
-const overviewFunction = indexView.match(/        function loadOverview\(done\) \{[\s\S]*?\n        \}/)[0];
+const overviewFunction = indexView.match(/        function loadOverview\(done\) \{[\s\S]*?\n        \}/)[0]
+    .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 const overviewRequests = [];
 let now = 100000;
 const overviewContext = {
@@ -2003,6 +2004,51 @@ runtimeTiming(120);
 assert.equal(timingLabels.get('#stat-uptime'), '00:02:00', 'Polling recovery restores timing');
 assert(indexView.includes('id="stat-uptime"') && indexView.includes('id="stat-last-reload"'));
 console.log('Core uptime, reload timestamps, stopped cores, failed polls and recovery: all checks passed');
+// Execute the real overview renderer and request callback for rule-count lifecycle.
+const ruleLabels = new Map();
+const ruleRequests = [];
+const ruleContext = {
+    Date: {now: () => now}, processMemory: null, lastHistorySave: now, lastMetadata: 0,
+    fmtCount: value => Number(value).toLocaleString('en-US'), fmtBytes: String,
+    trafficHistory: {add: () => ({down: null, up: null})}, drawTraffic: () => {},
+    ajaxGet: (url, data, done) => ruleRequests.push({data, done}),
+    $: selector => ({
+        text: value => ruleLabels.set(selector, value), data: () => false, val: () => {}
+    })
+};
+const overviewRenderer = indexView.match(/        function renderOverview\(data\) \{[\s\S]*?\n        \}/)[0]
+    .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
+vm.runInNewContext('function renderModeHint() {}\n' + overviewRenderer + '\n' + overviewFunction, ruleContext);
+const renderRuleCount = (runtime, alive = true) => {
+    ruleContext.data = {runtime: {ready: true, ...runtime}, controller: {alive}};
+    vm.runInNewContext('renderOverview(data);', ruleContext);
+    return ruleLabels.get('#stat-rules');
+};
+assert(indexView.includes('id="stat-rules"'), 'Overview has a visible rule count');
+assert.equal(renderRuleCount({ruleCount: 1234}), '1,234');
+assert.equal(renderRuleCount({}), '1,234', 'Fast polls retain the metadata count');
+assert.equal(renderRuleCount({ruleCount: 0}), '0', 'An empty rules list is a valid zero');
+for (const ruleCount of [null, -1, 1.5, '12', {}, NaN]) {
+    assert.equal(renderRuleCount({ruleCount}), 'Unavailable', 'Unknown or malformed counts must not appear as zero');
+}
+assert.equal(renderRuleCount({ruleCount: 2}), '2', 'A config reload updates the count');
+assert.equal(renderRuleCount({ready: false}), 'Unavailable', 'Lost runtime clears the cached count');
+assert.equal(renderRuleCount({ruleCount: 2}, false), 'Unavailable', 'Stopped controller clears the count');
+assert.equal(renderRuleCount({ruleCount: 4}), '4', 'Controller recovery restores the count');
+vm.runInNewContext('loadOverview();', ruleContext);
+ruleRequests.at(-1).done(null, 'error');
+assert.equal(ruleLabels.get('#stat-rules'), 'Unavailable', 'Transport failure clears the cached count');
+now += 2000;
+vm.runInNewContext('loadOverview();', ruleContext);
+assert.equal(ruleRequests.at(-1).data.metadata, 1, 'Recovery requests fresh metadata');
+ruleRequests.at(-1).done({runtime: {ready: true, ruleCount: 7}, controller: {alive: true}}, 'success');
+assert.equal(ruleLabels.get('#stat-rules'), '7');
+now += 2000;
+vm.runInNewContext('loadOverview();', ruleContext);
+assert.equal(ruleRequests.at(-1).data.metadata, 0);
+ruleRequests.at(-1).done({runtime: {ready: true}, controller: {alive: true}}, 'success');
+assert.equal(ruleLabels.get('#stat-rules'), '7');
+console.log('Overview rule counts: formatting, zero, unavailable, reload, fast polling and recovery passed');
 // Exercise the actual mode hint, overview renderer and mode-change handler together.
 const translateModeScript = script => script.replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g,
     (_, label) => JSON.stringify(label));
