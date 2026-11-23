@@ -10,6 +10,7 @@
  # 详见 models/OPNsense/Mihomo/Config.php 头部的 BSD 许可条款。
  #}
 {% set lang = mihomoLang %}
+{{ partial('OPNsense/Mihomo/layout_style') }}
 <script src="{{ cache_safe('/js/mihomo/ui.js') }}"></script>
 
 
@@ -997,7 +998,7 @@
     <div id="settings" class="tab-pane fade in active">
         {{ partial("layout_partials/base_form",['fields':formSettings,'id':'frm_Settings'])}}
         <details style="padding: 12px 14px;">
-            <summary>{{ lang._('Recent settings applies') }}</summary>
+            <summary class="btn btn-default btn-sm mihomo-disclosure"><i class="fa fa-chevron-right" aria-hidden="true"></i> {{ lang._('Recent settings applies') }}</summary>
             <p class="text-muted">{{ lang._('Latest 10 attempts on this page, newest first. Reloading clears this list. Field names describe submitted edits, not confirmed file changes. Values are not retained. YAML edits and other operators are not included.') }}</p>
             <div class="table-responsive">
                 <table class="table table-condensed">

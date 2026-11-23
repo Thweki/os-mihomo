@@ -8,6 +8,7 @@
  # 详见 models/OPNsense/Mihomo/Config.php 头部的 BSD 许可条款。
  #}
 {% set lang = mihomoLang %}
+{{ partial('OPNsense/Mihomo/layout_style') }}
 <script src="{{ cache_safe('/js/mihomo/ui.js') }}"></script>
 
 
@@ -195,11 +196,17 @@
                         <option value="panic">{{ lang._('Panic') }}</option>
                         <option value="unknown">{{ lang._('Unknown level') }}</option>
                     </select>
-                    <label style="flex:0 0 auto; white-space:nowrap; font-weight:normal; margin:0;"><input id="log-auto-refresh" type="checkbox" checked> {{ lang._('Auto refresh') }}</label>
-                    <label for="log-wrap" style="flex:0 0 auto; white-space:nowrap; font-weight:normal; margin:0;"><input id="log-wrap" type="checkbox" aria-controls="log-viewer" checked> {{ lang._('Wrap lines') }}</label>
-                    <label style="flex:0 0 auto; white-space:nowrap; font-weight:normal; margin:0;"><input id="log-hide-timestamps" type="checkbox"> {{ lang._('Hide timestamps') }}</label>
+
                     <span id="log-match-state" class="text-muted" role="status"></span>
                 </div>
+                <details>
+                    <summary class="btn btn-default btn-sm mihomo-disclosure"><i class="fa fa-chevron-right" aria-hidden="true"></i> {{ lang._('Display options') }}</summary>
+                    <div class="mihomo-controls">
+                        <div class="checkbox"><label><input id="log-auto-refresh" type="checkbox" checked> {{ lang._('Auto refresh') }}</label></div>
+                        <div class="checkbox"><label for="log-wrap"><input id="log-wrap" type="checkbox" aria-controls="log-viewer" checked> {{ lang._('Wrap lines') }}</label></div>
+                        <div class="checkbox"><label><input id="log-hide-timestamps" type="checkbox"> {{ lang._('Hide timestamps') }}</label></div>
+                    </div>
+                </details>
                 <details>
                     <summary title="{{ lang._('Filter help') }}" aria-label="{{ lang._('Filter help') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                     <p id="log-search-help" class="text-muted">{{ lang._('Search is literal and case-insensitive. Context uses nearby loaded lines, respects severity, and shows overlapping lines only once.') }}</p>

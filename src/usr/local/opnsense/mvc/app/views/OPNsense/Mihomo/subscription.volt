@@ -6,6 +6,7 @@
  # 详见 models/OPNsense/Mihomo/Config.php 头部的 BSD 许可条款。
  #}
 {% set lang = mihomoLang %}
+{{ partial('OPNsense/Mihomo/layout_style') }}
 <script src="{{ cache_safe('/js/mihomo/ui.js') }}"></script>
 
 
@@ -169,7 +170,7 @@
         <dt>{{ lang._('Last successful update') }}</dt><dd id="subscription-last-success">—</dd>
     </dl>
     <details>
-        <summary>{{ lang._('Task details') }}</summary>
+        <summary class="btn btn-default btn-sm mihomo-disclosure"><i class="fa fa-chevron-right" aria-hidden="true"></i> {{ lang._('Task details') }}</summary>
         <dl class="dl-horizontal">
             <dt>{{ lang._('Last completion') }}</dt><dd id="subscription-last-finish">—</dd>
             <dt>{{ lang._('Exit code') }}</dt><dd id="subscription-exit">—</dd>
@@ -218,8 +219,8 @@
 <div class="row">
     <section class="col-xs-12">
         <div class="content-box">
-            <div style="padding: 12px 14px; ">
-                <i class="fa fa-file-text text-muted"></i> <b>{{ lang._('Log Viewer') }}</b>
+            <div class="mihomo-section-head">
+                <h4>{{ lang._('Log Viewer') }}</h4>
                 <span class="pull-right">
                     <button type="button" class="btn btn-xs btn-default" id="refreshLogAct" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
                     <button type="button" class="btn btn-xs btn-default" id="clearLogAct" title="{{ lang._('Clear Log') }}" aria-label="{{ lang._('Clear Log') }}"><i class="fa fa-trash fa-fw"></i> {{ lang._('Clear Log') }}</button>

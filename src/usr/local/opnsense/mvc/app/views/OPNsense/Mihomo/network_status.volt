@@ -110,7 +110,7 @@ $(document).ready(function () {
 </script>
 <div class="content-box" id="{{ network_id }}" style="padding:14px; margin-bottom:15px;">
     <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <b>{{ lang._('Current forwarding') }}</b>
+        <h4 style="margin:0;">{{ lang._('Current forwarding') }}</h4>
         <small class="network-read-state text-muted" role="status">{{ lang._('Loading …') }}</small>
         <span style="margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <a href="/ui/mihomo/settings#compare">{{ lang._('Configuration comparison') }}</a>

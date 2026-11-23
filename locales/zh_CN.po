@@ -1594,15 +1594,15 @@ msgstr "代理延迟摘要"
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Responding"
-msgstr "有正延迟记录"
+msgstr "有响应"
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "No positive result"
-msgstr "记录无正延迟"
+msgstr "无有效延迟"
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Untested or unknown"
-msgstr "未测试或未知"
+msgstr "未测或未知"
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Hide proxy until reload"
@@ -1963,3 +1963,21 @@ msgstr "任务详情"
 
 msgid "Updating replaces manual YAML edits. A backup is saved."
 msgstr "更新前会备份配置，手工修改的 YAML 将被覆盖。"
+
+msgid "Nodes"
+msgstr "节点"
+
+msgid "Snapshots"
+msgstr "快照"
+
+msgid "Test latency on page load"
+msgstr "打开概览时测速"
+
+msgid "Select fastest after a group test"
+msgstr "分组测速后切换到最快节点"
+
+msgid "Experimental options"
+msgstr "实验选项"
+
+msgid "Display options"
+msgstr "显示选项"

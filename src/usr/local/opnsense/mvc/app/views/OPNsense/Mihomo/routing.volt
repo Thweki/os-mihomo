@@ -8,6 +8,7 @@
  # All rights reserved. 详见 models/OPNsense/Mihomo/Config.php 头部的 BSD 许可条款。
  #}
 {% set lang = mihomoLang %}
+{{ partial('OPNsense/Mihomo/layout_style') }}
 <script src="{{ cache_safe('/js/mihomo/ui.js') }}"></script>
 <ul class="nav nav-tabs" id="routing-tabs" role="tablist">
     <li class="active"><a href="#routing-current" data-toggle="tab">{{ lang._('Current forwarding') }}</a></li>
@@ -325,7 +326,7 @@
 </p>
 
 <details class="content-box __mb" style="padding:12px 14px;">
-    <summary>{{ lang._('Configuration history') }}</summary>
+    <summary class="btn btn-default btn-sm mihomo-disclosure"><i class="fa fa-chevron-right" aria-hidden="true"></i> {{ lang._('Configuration history') }}</summary>
     <table class="table table-condensed table-hover">
         <thead>
         <tr>

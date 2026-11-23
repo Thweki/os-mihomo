@@ -2225,7 +2225,7 @@ const groupContext = vm.createContext({
         if (selector.startsWith('#proxy-note-')) { return noteControl(selector); }
         if (selector === '#proxy-autoswitch-state') { return {empty() {}}; }
         if (selector === '#stop-proxy-tests') { return {prop() {}}; }
-        if (selector === '#proxy-health-summary') { return {text() {}}; }
+        if (selector.startsWith('#proxy-health-')) { return {text() {}}; }
         if (selector === '#proxy-groups .cmd-test, #proxy-groups .cmd-test-group') {
             return {prop: (key, value) => { assert.equal(key, 'disabled'); testsDisabled = value; }};
         }
@@ -3541,7 +3541,8 @@ for (const bad of [undefined, null, {}, [null], [{name: 'Bad'}], [{name: 'Bad', 
 }
 const summaryHandler = indexView.match(/        function loadGroups\(done\) \{[\s\S]*?\n        \}/)[0]
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, msg) => JSON.stringify(msg));
-let summaryStatus = 'Loading …', summaryWrites = 0, groupWrites = 0, summaryRequests = 0, saidDone;
+const summaryValues = {};
+let summaryWrites = 0, groupWrites = 0, summaryRequests = 0, saidDone;
 const summaryContext = vm.createContext({
     selecting: false, snapshotBusy: false, groupsRevision: 0, autoTestEnabled: false, updateTestAll() {},
     testing: false, MihomoUI: UI, fmtCount: String,
@@ -3552,9 +3553,9 @@ const summaryContext = vm.createContext({
         done(summaryContext.response, summaryContext.status);
     },
     renderGroups() { groupWrites++; },
-    $: selector => selector === '#proxy-health-summary' ? {text(value) {
-        if (typeof value === 'undefined') { return summaryStatus; }
-        summaryStatus = value; summaryWrites++;
+    $: selector => selector.startsWith('#proxy-health-') ? {text(value) {
+        if (typeof value === 'undefined') { return summaryValues[selector]; }
+        summaryValues[selector] = value; summaryWrites++;
     }} : {text() {}},
     done: status => { saidDone = status; }
 });
@@ -3566,26 +3567,26 @@ function summaryPoll(response, status) {
 }
 const validSummary = {ready: true, groups: summaryRows};
 summaryPoll(validSummary, 'success');
-assert.equal(summaryStatus, 'Responding: 1 · No positive result: 2 · Untested or unknown: 5');
+assert.deepEqual(Object.values(summaryValues), ['1', '2', '5', '']);
 assert.equal(saidDone, true);
 summaryPoll(validSummary, 'success');
-assert.equal(summaryWrites, 1, 'Unchanged live-region text is not announced every poll');
+assert.equal(summaryWrites, 4, 'Unchanged live-region text is not announced every poll');
 summaryPoll(validSummary, 'error');
-assert.equal(summaryStatus, 'Status unavailable');
+assert.deepEqual(Object.values(summaryValues), ['—', '—', '—', 'Status unavailable']);
 assert.equal(saidDone, false);
 assert.equal(groupWrites, 2, 'Transport failure retains the existing group rows');
 summaryPoll({ready: true}, 'success');
-assert.equal(summaryStatus, 'Status unavailable');
+assert.deepEqual(Object.values(summaryValues), ['—', '—', '—', 'Status unavailable']);
 assert.equal(saidDone, true, 'Summary validity does not change the original poll success result');
 assert.equal(groupWrites, 3, 'A successful response still uses the original group rendering path');
 summaryPoll({ready: false, groups: []}, 'success');
-assert.equal(summaryStatus, 'Status unavailable');
+assert.deepEqual(Object.values(summaryValues), ['—', '—', '—', 'Status unavailable']);
 assert.equal(saidDone, false);
 summaryPoll({ready: true, groups: []}, 'success');
-assert.equal(summaryStatus, 'Responding: 0 · No positive result: 0 · Untested or unknown: 0');
+assert.deepEqual(Object.values(summaryValues), ['0', '0', '0', '']);
 assert.equal(saidDone, true);
 summaryPoll(validSummary, 'success');
-assert.equal(summaryStatus, 'Responding: 1 · No positive result: 2 · Untested or unknown: 5');
+assert.deepEqual(Object.values(summaryValues), ['1', '2', '5', '']);
 assert.equal(summaryRequests, 7, 'Only the existing one-request poll is used');
 summaryContext.testing = true;
 summaryPoll(validSummary, 'success');
