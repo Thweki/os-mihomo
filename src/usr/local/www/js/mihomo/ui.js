@@ -557,6 +557,12 @@
             copySelection.disabled = !current;
             copySelection.appendChild(el('i', {class: 'fa fa-copy fa-fw', 'aria-hidden': 'true'}));
             header.appendChild(copySelection);
+            if (group.canReset === true) {
+                const reset = el('button', {type: 'button', class: 'btn btn-xs btn-default cmd-reset-group pull-right',
+                    'data-group': name, 'data-focus-key': JSON.stringify(['reset', name]),
+                    'aria-label': labels.resetGroup + ': ' + name, title: labels.resetGroup}, labels.resetGroup);
+                header.appendChild(reset);
+            }
             const list = el('ul', {id: listId, class: 'list-group', 'data-group': name, 'aria-label': name,
                 style: 'margin-bottom:0;flex:1 1 auto;overflow-y:auto'});
             // Collapsing changes only presentation; tests use the full group snapshot.

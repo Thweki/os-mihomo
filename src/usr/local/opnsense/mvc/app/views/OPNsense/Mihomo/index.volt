@@ -302,6 +302,7 @@
                 copyName: {{ lang._('Copy proxy name') | json_encode }},
                 copySelection: {{ lang._('Copy group selection') | json_encode }},
                 latencyHistory: {{ lang._('Recent latency, oldest first') | json_encode }},
+                resetGroup: {{ lang._('Resume automatic selection') | json_encode }},
                 favoriteGroup: {{ lang._('Favorite group') | json_encode }},
                 favoriteProxy: {{ lang._('Favorite proxy') | json_encode }},
                 hideProxy: {{ lang._('Hide proxy until reload') | json_encode }},
@@ -310,6 +311,7 @@
             }, delayText, delayClass, favorites, nodeOrder, collapsedGroups,
                 {hiddenNames: hiddenProxyNames, showHidden: showHiddenProxies});
             if (testing) { $('#proxy-groups .cmd-test, #proxy-groups .cmd-test-group').prop('disabled', true); }
+            if (selecting) { $('#proxy-groups .cmd-select, #proxy-groups .cmd-reset-group').prop('disabled', true); }
             renderedGroups = snapshot;
         }
 
@@ -527,6 +529,7 @@
         $autoSwitch.on('change', cancelAutoSwitch);
         document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAutoSwitch(); } });
         window.addEventListener('pagehide', cancelAutoSwitch);
+        let selecting = false;
         $('#proxy-groups').on('click', '.cmd-collapse-group', function () {
             const name = $(this).attr('data-group');
             if (collapsedGroups.has(name)) { collapsedGroups.delete(name); }
@@ -620,20 +623,24 @@
             const groupName = $(this).attr('data-group');
             testNodes(MihomoUI.fullProxyGroupTestNames(groups, groupName, favorites, nodeOrder), groupName);
         });
-        $('#proxy-groups').on('click', '.cmd-select', function () {
+        function changeSelection(action, params) {
             if (selecting || snapshotBusy) { return; }
-            selecting = true; groupsRevision++;
-            if (selecting) { return; }
             cancelAutoSwitch();
-            selecting = true;
-            const $button = $(this), $item = $button.closest('li');
-            $('#proxy-groups .cmd-select').prop('disabled', true);
-            ajaxCall('/api/mihomo/dashboard/select_proxy', {group: $item.attr('data-group'), member: $item.attr('data-member')}, function (data, status) {
+            selecting = true; groupsRevision++;
+            $('#proxy-groups .cmd-select, #proxy-groups .cmd-reset-group').prop('disabled', true);
+            ajaxCall('/api/mihomo/dashboard/' + action, params, function (data, status) {
                 selecting = false; groupsRevision++;
-                $button.prop('disabled', false);
+                $('#proxy-groups .cmd-select, #proxy-groups .cmd-reset-group').prop('disabled', false);
                 if (status === 'success' && data && data.status === 'ok') { $('#dashboard-action-state').empty(); groupsPoller.refresh(); }
                 else { actionFailed(data); }
             });
+        }
+        $('#proxy-groups').on('click', '.cmd-select', function () {
+            const $item = $(this).closest('li');
+            changeSelection('select_proxy', {group: $item.attr('data-group'), member: $item.attr('data-member')});
+        });
+        $('#proxy-groups').on('click', '.cmd-reset-group', function () {
+            changeSelection('reset_proxy', {group: $(this).attr('data-group')});
         });
 
         function loadGroups(done) {
@@ -1131,6 +1138,7 @@
             </div>
             <p class="text-muted" style="padding:0 12px;">{{ lang._('Recent latency: up to 10 controller tests, oldest first. Each chart has its own scale; crosses mark timeouts. Hover for values. No extra tests are run.') }}</p>
             <p class="text-muted" style="padding:0 12px;">{{ lang._('Star groups to pin them first, or proxies to pin them first in each group. Favorites are saved in this browser; routing is unchanged.') }}</p>
+            <p class="text-muted" style="padding:0 12px;">{{ lang._('Resume automatic selection clears a manual override in a URLTest or Fallback group and returns control to its configured policy.') }}</p>
             <p id="proxy-favorites-state" class="text-muted" role="status" style="padding:0 12px;"></p>
             <div class="form-inline" style="padding:0 12px;">
                 <label for="proxy-filter">{{ lang._('Filter proxy names') }}</label>
