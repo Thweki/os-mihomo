@@ -657,7 +657,7 @@
             compareExport = null;
             $('#compare-export').prop('disabled', true);
             const $btn = $('#compare-refresh');
-            $btn.prop('disabled', true).find('i').addClass('fa-spin');
+            $btn.prop('disabled', true).find('svg').addClass('fa-spin');
             $('#compare-body').html(
                 '<tr class="mihomo-compare-empty"><td colspan="5">'
                 + ('<i class="fa fa-spinner fa-spin fa-fw"></i> ' + {{ lang._('Loading …') | json_encode }})
@@ -667,7 +667,7 @@
                 compareLoading = false;
                 compareExport = status === 'success' ? MihomoUI.comparisonReport(data, new Date().toISOString()) : null;
                 $('#compare-export').prop('disabled', compareExport === null);
-                $btn.prop('disabled', false).find('i').removeClass('fa-spin');
+                $btn.prop('disabled', false).find('svg').removeClass('fa-spin');
                 renderCompare(data, status);
             });
         }
@@ -1035,14 +1035,12 @@
             </table>
 
             <details>
-                <summary>{{ lang._('DNS path details') }}</summary>
+                <summary title="{{ lang._('DNS path details') }}" aria-label="{{ lang._('DNS path details') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                 <p class="text-muted">{{ lang._('mihomo DNS is only used on interfaces whose traffic is policy-routed into the TUN device. Other interfaces keep using Unbound. Plain DNS on port 53 is hijacked; DoH/DoT and IPv6 DNS are not.') }}</p>
             </details>
 
             <div class="text-right">
-                <button class="btn btn-default btn-sm" id="dns-refresh" type="button">
-                    <i class="fa fa-refresh fa-fw"></i> {{ lang._('Refresh') }}
-                </button>
+                <button class="btn btn-default btn-sm" id="dns-refresh" type="button" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
             </div>
         </div>
     </div>
@@ -1054,8 +1052,8 @@
             <textarea id="config-editor" readonly aria-label="{{ lang._('YAML configuration') }}" class="form-control" rows="26" spellcheck="false"
                       style="width: 100%; max-width: 100%; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 13px; white-space: pre; overflow-wrap: normal; resize: vertical;"></textarea>
             <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-                <button type="button" class="btn btn-default" id="config-unlock" disabled>{{ lang._('Edit YAML') }}</button>
-                <button type="button" class="btn btn-default" id="config-reload">{{ lang._('Reload file') }}</button>
+                <button type="button" class="btn btn-default" id="config-unlock" disabled title="{{ lang._('Edit YAML') }}" aria-label="{{ lang._('Edit YAML') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'edit']) }}</button>
+                <button type="button" class="btn btn-default" id="config-reload" title="{{ lang._('Reload file') }}" aria-label="{{ lang._('Reload file') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
                 <button type="button" class="btn btn-default" id="config-test"><i class="fa fa-check-circle fa-fw"></i> {{ lang._('Test Active Configuration') }}</button>
                 <button type="button" class="btn btn-default" id="config-validate" disabled><i class="fa fa-flask fa-fw"></i> {{ lang._('Validate') }}</button>
                 <button type="button" class="btn btn-primary" id="config-save" disabled><i class="fa fa-save fa-fw"></i> {{ lang._('Review changes') }}</button>
@@ -1081,12 +1079,8 @@
                     <label class="mihomo-compare-filter">
                         <input type="checkbox" id="compare-diff-only"> {{ lang._('Show differences only') }}
                     </label>
-                    <button class="btn btn-default btn-sm" id="compare-refresh" type="button">
-                        <i class="fa fa-refresh fa-fw"></i> {{ lang._('Refresh') }}
-                    </button>
-                    <button class="btn btn-default btn-sm" id="compare-export" type="button" disabled>
-                        <i class="fa fa-download fa-fw" aria-hidden="true"></i> {{ lang._('Export comparison (JSON)') }}
-                    </button>
+                    <button class="btn btn-default btn-sm" id="compare-refresh" type="button" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
+                    <button class="btn btn-default btn-sm" id="compare-export" type="button" disabled title="{{ lang._('Export comparison (JSON)') }}" aria-label="{{ lang._('Export comparison (JSON)') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'download']) }}</button>
                 </div>
             </div>
             <div class="table-responsive">

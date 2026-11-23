@@ -4,6 +4,7 @@ $(document).ready(function () {
     const $root = $(document.getElementById({{ network_id | json_encode }}));
     let snapshot = null, dns = [], lastDns = 0, dnsPending = false;
     function text(value) { return MihomoUI.decodeApiText(value); }
+    const copyTemplate = $root.find('.network-copy-template')[0];
     function render() {
         if (!snapshot) { return; }
         const $body = $root.find('.network-rows').empty();
@@ -49,8 +50,8 @@ $(document).ready(function () {
                 const $cell = $('<td>').text(text(value));
                 if (index === 3 && match && snapshot.rules_available) {
                     const label = {{ lang._('Copy match') | json_encode }};
-                    $cell.append($('<button type="button" class="btn btn-default btn-xs network-copy-match">')
-                        .css('margin-left', '8px').text(label).attr('aria-label', label + ': ' + match)
+                    $cell.append($(copyTemplate.content.firstElementChild.cloneNode(true))
+                        .attr('aria-label', label + ': ' + match)
                         .click(async function () {
                             const $button = $(this).prop('disabled', true);
                             const $state = $root.find('.network-copy-state').text('');
@@ -114,7 +115,7 @@ $(document).ready(function () {
         <span style="margin-left:auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <a href="/ui/mihomo/settings#compare">{{ lang._('Configuration comparison') }}</a>
             <button type="button" class="network-details-toggle btn btn-default btn-sm" aria-controls="{{ network_id }}-details" aria-expanded="false">{{ lang._('Rule details') }}</button>
-            <button type="button" class="network-refresh btn btn-default btn-sm" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}"><i class="fa fa-refresh fa-fw" aria-hidden="true"></i></button>
+            <button type="button" class="network-refresh btn btn-default btn-sm" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
         </span>
     </div>
     <div class="table-responsive"><table class="table table-condensed table-hover">
@@ -125,6 +126,9 @@ $(document).ready(function () {
         <p class="text-muted">{{ lang._('Loaded PF rules are shown here. Rule order, exceptions and core policies still affect traffic. DNS paths describe the configuration, not a client query test.') }}</p>
         <p class="text-muted">{{ lang._('Rules without an interface limit may match multiple interfaces.') }}</p>
         <p class="network-copy-state text-muted" role="status" aria-live="polite"></p>
+        <template class="network-copy-template">
+            <button type="button" class="btn btn-default btn-xs network-copy-match" style="margin-left:8px;" title="{{ lang._('Copy match') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'copy']) }}</button>
+        </template>
         <table class="table table-condensed table-hover"><thead><tr>
             <th>{{ lang._('Device') }}</th><th>{{ lang._('Protocol') }}</th><th>{{ lang._('Source') }}</th>
             <th>{{ lang._('Destination and conditions') }}</th><th>{{ lang._('Next hop') }}</th>

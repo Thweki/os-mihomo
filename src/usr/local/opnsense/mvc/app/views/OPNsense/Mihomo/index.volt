@@ -1154,11 +1154,11 @@
         <div id="stat-connections" style="font-size:22px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;">—</div>
     </div></div>
     <div class="col-sm-6 col-lg-3"><div class="content-box" style="padding:16px; min-height:100px; margin-bottom:15px;">
-        <div class="text-muted">{{ lang._('Download rate') }}</div>
+        <div class="text-muted"><span title="{{ lang._('Download rate') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'down']) }}<span class="sr-only">{{ lang._('Download rate') }}</span></span></div>
         <div id="stat-rate-down" style="font-size:22px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;">—</div>
     </div></div>
     <div class="col-sm-6 col-lg-3"><div class="content-box" style="padding:16px; min-height:100px; margin-bottom:15px;">
-        <div class="text-muted">{{ lang._('Upload rate') }}</div>
+        <div class="text-muted"><span title="{{ lang._('Upload rate') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'up']) }}<span class="sr-only">{{ lang._('Upload rate') }}</span></span></div>
         <div id="stat-rate-up" style="font-size:22px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;">—</div>
     </div></div>
     <div class="col-sm-6 col-lg-3"><div class="content-box" style="padding:16px; min-height:100px; margin-bottom:15px;">
@@ -1167,8 +1167,8 @@
     </div></div>
 </div>
 <div class="row"><section class="col-xs-12"><div class="content-box" style="padding:10px 14px; display:flex; flex-wrap:wrap; gap:12px 24px; margin-bottom:15px;">
-    <span>{{ lang._('Downloaded') }}: <span id="stat-download">—</span></span>
-    <span>{{ lang._('Uploaded') }}: <span id="stat-upload">—</span></span>
+    <span><span title="{{ lang._('Downloaded') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'down']) }}<span class="sr-only">{{ lang._('Downloaded') }}</span></span> <span id="stat-download">—</span></span>
+    <span><span title="{{ lang._('Uploaded') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'up']) }}<span class="sr-only">{{ lang._('Uploaded') }}</span></span> <span id="stat-upload">—</span></span>
     <span id="traffic-totals-note" class="text-muted" role="status">{{ lang._('Core totals') }}</span>
     <span>{{ lang._('Core version') }}: <span id="mihomo-version">—</span></span>
     <span title="{{ lang._('Verified core process age in hours:minutes:seconds, sampled every 30 seconds. Hours may exceed 24.') }}">{{ lang._('Core uptime') }}: <span id="stat-uptime">—</span></span>
@@ -1214,7 +1214,7 @@
                 </div>
                 <p class="text-muted" id="traffic-history-note" role="status"></p>
                 <details>
-                    <summary>{{ lang._('Chart help') }}</summary>
+                    <summary title="{{ lang._('Chart help') }}" aria-label="{{ lang._('Chart help') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                     <p id="mode-hint" class="text-muted" role="status"></p>
                     <p class="text-muted">{{ lang._('History is collected while this page is open. Gaps indicate missing samples.') }}</p>
                 </details>
@@ -1230,7 +1230,7 @@
         <div class="content-box" style="padding:12px 14px;">
             <h4>{{ lang._('Client traffic') }}</h4>
             <details>
-                <summary>{{ lang._('Details') }}</summary>
+                <summary title="{{ lang._('Details') }}" aria-label="{{ lang._('Details') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                 <p class="text-muted">{{ lang._('Top 10 source IPs by bytes transferred on currently active connections. Closed connections are excluded; this is not a usage history.') }}</p>
             </details>
             <div class="table-responsive" id="client-traffic">
@@ -1246,12 +1246,12 @@
             <div style="padding: 12px 14px; ">
                 <i class="fa fa-sitemap text-muted"></i> <b>{{ lang._('Proxy Groups') }}</b>
                 <button type="button" id="stop-proxy-tests" class="btn btn-xs btn-default pull-right" aria-describedby="proxy-test-state" disabled>{{ lang._('Stop tests') }}</button>
-                <button type="button" id="export-selections" class="btn btn-xs btn-default pull-right" title="{{ lang._('Export selections (JSON)') }}" aria-label="{{ lang._('Export selections (JSON)') }}"><i class="fa fa-download fa-fw" aria-hidden="true"></i></button>
+                <button type="button" id="export-selections" class="btn btn-xs btn-default pull-right" title="{{ lang._('Export selections (JSON)') }}" aria-label="{{ lang._('Export selections (JSON)') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'download']) }}</button>
             </div>
             <div style="padding:0 12px 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                 <label for="proxy-filter" class="sr-only">{{ lang._('Filter proxy names') }}</label>
                 <input type="search" id="proxy-filter" class="form-control" style="width:auto;" placeholder="{{ lang._('Filter proxy names') }}" aria-controls="proxy-groups" autocomplete="off">
-                <button type="button" id="proxy-filter-clear" class="btn btn-default" title="{{ lang._('Clear filter') }}" aria-label="{{ lang._('Clear filter') }}"><i class="fa fa-times fa-fw" aria-hidden="true"></i></button>
+                <button type="button" id="proxy-filter-clear" class="btn btn-default" title="{{ lang._('Clear filter') }}" aria-label="{{ lang._('Clear filter') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'close']) }}</button>
                 <label for="proxy-node-order" class="sr-only">{{ lang._('Node order') }}</label>
                 <select id="proxy-node-order" class="form-control" style="width:auto;">
                     <option value="config">{{ lang._('Configuration order') }}</option>
@@ -1271,7 +1271,7 @@
                 <label for="selection-export-text">{{ lang._('Group selections (JSON)') }}</label>
                 <p id="selection-export-help" class="text-muted">{{ lang._('Includes all reported groups. Automatic selections may change; null means no single selection was reported. Group and node names are included.') }}</p>
                 <textarea id="selection-export-text" class="form-control" rows="10" readonly spellcheck="false" aria-describedby="selection-export-help"></textarea>
-                <button type="button" id="selection-export-dismiss" class="btn btn-xs btn-default">{{ lang._('Dismiss') }}</button>
+                <button type="button" id="selection-export-dismiss" class="btn btn-xs btn-default" title="{{ lang._('Dismiss') }}" aria-label="{{ lang._('Dismiss') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'close']) }}</button>
             </div>
             <div style="padding:0 12px;">
                 <button type="button" id="test-all-groups" class="btn btn-xs btn-default" disabled title="{{ lang._('Test all nodes in every displayed group, including collapsed groups') }}">
@@ -1283,7 +1283,7 @@
             <div id="proxy-copy-fallback" hidden style="padding:0 12px 12px;">
                 <label for="proxy-copy-text">{{ lang._('Text to copy') }}</label>
                 <textarea id="proxy-copy-text" class="form-control" rows="3" readonly spellcheck="false"></textarea>
-                <button id="proxy-copy-dismiss" type="button" class="btn btn-xs btn-default">{{ lang._('Dismiss') }}</button>
+                <button id="proxy-copy-dismiss" type="button" class="btn btn-xs btn-default" title="{{ lang._('Dismiss') }}" aria-label="{{ lang._('Dismiss') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'close']) }}</button>
             </div>
             <details id="proxy-snapshots" style="padding:0 12px;">
                 <summary>{{ lang._('Saved snapshots') }}</summary>
@@ -1360,7 +1360,7 @@
                     </select>
                 </div>
                 <details>
-                    <summary>{{ lang._('Filter help') }}</summary>
+                    <summary title="{{ lang._('Filter help') }}" aria-label="{{ lang._('Filter help') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                     <p id="connection-search-help" class="help-block">{{ lang._('Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection.') }}</p>
                 </details>
                 <div id="close-visible-state" class="text-muted" role="status" aria-live="polite"></div>
@@ -1393,7 +1393,7 @@
                 <div id="connection-copy-manual" hidden>
                     <label for="connection-copy-value">{{ lang._('IP address to copy') }}</label>
                     <input id="connection-copy-value" type="text" class="form-control" readonly>
-                    <button id="connection-copy-dismiss" type="button" class="btn btn-xs btn-default">{{ lang._('Dismiss') }}</button>
+                    <button id="connection-copy-dismiss" type="button" class="btn btn-xs btn-default" title="{{ lang._('Dismiss') }}" aria-label="{{ lang._('Dismiss') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'close']) }}</button>
                 </div>
             </div>
         </div>

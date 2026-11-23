@@ -337,17 +337,17 @@
         <tbody id="historyBody"></tbody>
     </table>
     <div class="text-right">
-        <button class="btn btn-xs btn-default" id="historyRefreshAct" type="button">{{ lang._('Refresh') }}</button>
+        <button class="btn btn-xs btn-default" id="historyRefreshAct" type="button" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
     </div>
 </details>
 
 <section class="grid-bottom-reserve __mt">
     <div class="alert content-box" style="display: flex; align-items: center; margin-bottom: 0;">
         <button class="btn btn-primary __mr" id="applyPolicyAct" type="button">{{ lang._('Apply') }}</button>
-        <button class="btn btn-default __mr" id="previewPolicyAct" type="button">{{ lang._('Preview') }}</button>
+        <button class="btn btn-default __mr" id="previewPolicyAct" type="button" title="{{ lang._('Preview') }}" aria-label="{{ lang._('Preview') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'preview']) }}</button>
         <button class="btn btn-default __mr" id="selftestAct" type="button">{{ lang._('Self test') }}</button>
         <button class="btn btn-default __mr" id="netRollbackAct" type="button">{{ lang._('Undo network changes') }}</button>
-        <button class="btn btn-default" id="refreshPolicyAct" type="button">{{ lang._('Refresh') }}</button>
+        <button class="btn btn-default" id="refreshPolicyAct" type="button" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
     </div>
 </section>
 

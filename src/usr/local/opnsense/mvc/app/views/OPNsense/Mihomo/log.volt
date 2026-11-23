@@ -168,9 +168,9 @@
                         <option value="1000">1000</option>
                         <option value="3000">3000</option>
                     </select>
-                    <button type="button" class="btn btn-xs btn-default" id="refreshAct" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}"><i class="fa fa-refresh fa-fw"></i></button>
-                    <button type="button" class="btn btn-xs btn-default" id="downloadAct" title="{{ lang._('Download log') }}" aria-label="{{ lang._('Download log') }}"><i class="fa fa-download fa-fw"></i></button>
-                    <button type="button" class="btn btn-xs btn-default" id="clearAct" title="{{ lang._('Clear Log') }}" aria-label="{{ lang._('Clear Log') }}"><i class="fa fa-trash fa-fw"></i></button>
+                    <button type="button" class="btn btn-xs btn-default" id="refreshAct" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
+                    <button type="button" class="btn btn-xs btn-default" id="downloadAct" title="{{ lang._('Download log') }}" aria-label="{{ lang._('Download log') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'download']) }}</button>
+                    <button type="button" class="btn btn-xs btn-default" id="clearAct" title="{{ lang._('Clear Log') }}" aria-label="{{ lang._('Clear Log') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'trash']) }}</button>
                 </span>
             </div>
             <div style="padding: 14px;">
@@ -201,7 +201,7 @@
                     <span id="log-match-state" class="text-muted" role="status"></span>
                 </div>
                 <details>
-                    <summary>{{ lang._('Filter help') }}</summary>
+                    <summary title="{{ lang._('Filter help') }}" aria-label="{{ lang._('Filter help') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
                     <p id="log-search-help" class="text-muted">{{ lang._('Search is literal and case-insensitive. Context uses nearby loaded lines, respects severity, and shows overlapping lines only once.') }}</p>
                     <p id="log-level-help" class="text-muted">{{ lang._('Severity filters only loaded lines. Lines without a recognized level appear under Unknown level. Full log downloads include all levels.') }}</p>
                 </details>

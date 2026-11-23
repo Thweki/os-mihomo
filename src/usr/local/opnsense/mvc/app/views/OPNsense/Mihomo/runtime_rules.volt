@@ -76,7 +76,7 @@
 </script>
 <div class="content-box" style="padding:12px;">
     <details>
-        <summary>{{ lang._('Filter help') }}</summary>
+        <summary title="{{ lang._('Filter help') }}" aria-label="{{ lang._('Filter help') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'help']) }}</summary>
         <p class="text-muted">{{ lang._('Search the loaded top-level Mihomo rules by type, value or proxy target. Position preserves controller order. This is a text search, not a routing simulation; rule-set contents are not expanded.') }}</p>
     </details>
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;">
@@ -86,8 +86,8 @@
         <select id="runtime-rule-type" class="form-control" style="width:auto;" aria-controls="runtime-rule-table">
             <option value="">{{ lang._('All rule types') }}</option>
         </select>
-        <button id="runtime-rule-clear" type="button" class="btn btn-default">{{ lang._('Clear filters') }}</button>
-        <button id="runtime-rule-refresh" type="button" class="btn btn-default">{{ lang._('Refresh') }}</button>
+        <button id="runtime-rule-clear" type="button" class="btn btn-default" title="{{ lang._('Clear filters') }}" aria-label="{{ lang._('Clear filters') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'close']) }}</button>
+        <button id="runtime-rule-refresh" type="button" class="btn btn-default" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
     </div>
     <p id="runtime-rule-state" role="status"></p>
     <p id="runtime-rule-count" class="text-muted" role="status"></p>
@@ -100,6 +100,6 @@
             <tbody id="runtime-rule-rows"></tbody>
         </table>
     </div>
-    <button id="runtime-rule-prev" type="button" class="btn btn-default" disabled>{{ lang._('Previous') }}</button>
-    <button id="runtime-rule-next" type="button" class="btn btn-default" disabled>{{ lang._('Next') }}</button>
+    <button id="runtime-rule-prev" type="button" class="btn btn-default" disabled title="{{ lang._('Previous') }}" aria-label="{{ lang._('Previous') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'previous']) }}</button>
+    <button id="runtime-rule-next" type="button" class="btn btn-default" disabled title="{{ lang._('Next') }}" aria-label="{{ lang._('Next') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'next']) }}</button>
 </div>

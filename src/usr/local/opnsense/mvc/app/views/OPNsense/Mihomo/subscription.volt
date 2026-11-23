@@ -221,7 +221,7 @@
             <div style="padding: 12px 14px; ">
                 <i class="fa fa-file-text text-muted"></i> <b>{{ lang._('Log Viewer') }}</b>
                 <span class="pull-right">
-                    <button type="button" class="btn btn-xs btn-default" id="refreshLogAct" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}"><i class="fa fa-refresh fa-fw"></i></button>
+                    <button type="button" class="btn btn-xs btn-default" id="refreshLogAct" title="{{ lang._('Refresh') }}" aria-label="{{ lang._('Refresh') }}">{{ partial('OPNsense/Mihomo/action_icon', ['icon':'refresh']) }}</button>
                     <button type="button" class="btn btn-xs btn-default" id="clearLogAct" title="{{ lang._('Clear Log') }}" aria-label="{{ lang._('Clear Log') }}"><i class="fa fa-trash fa-fw"></i> {{ lang._('Clear Log') }}</button>
                 </span>
             </div>

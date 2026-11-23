@@ -161,6 +161,7 @@ for rel in \
     usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/SubscriptionController.php \
     usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/LogController.php \
     usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/RoutingController.php \
+    usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/action_icon.volt \
     usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt \
     usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt \
     usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt \

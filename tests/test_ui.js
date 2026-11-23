@@ -3305,7 +3305,11 @@ class NetworkNode {
 }
 async function testRuleCopy() {
     const nodes = new Map(), reads = [], copied = [], prompts = [];
+    const copyMarkup = networkViewFixture5.match(/<template class="network-copy-template">\s*(<button[^>]*>)/)[1];
     const root = {find: selector => {
+        if (selector === '.network-copy-template') {
+            return [{content: {firstElementChild: {cloneNode: () => new NetworkNode(copyMarkup)}}}];
+        }
         if (!nodes.has(selector)) { nodes.set(selector, new NetworkNode()); }
         return nodes.get(selector);
     }};
