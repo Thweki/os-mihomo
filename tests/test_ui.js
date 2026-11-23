@@ -1942,7 +1942,9 @@ const wholeGroup = pollingBox.querySelectorAll('button[data-group]').find(button
 nodeOrderHandler.call({value: 'name-asc'});
 dashboardFavorites.toggle('proxies', 'Other');
 testGroupHandler.call(wholeGroup);
-assert.deepEqual(foldedTestNames, ['Other', 'literal &gt;', 'ZA [a.*]', 'ZA & Zurich', '中文节点'],
+const unpinnedNames = ['literal &gt;', 'ZA [a.*]', 'ZA & Zurich', '中文节点'];
+const nameOrder = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
+assert.deepEqual(foldedTestNames, ['Other', ...unpinnedNames.sort(nameOrder.compare)],
     'Filtered groups still probe every exact name in prior natural/favorite order');
 for (const mode of ['delay-asc', 'delay-desc']) {
     nodeOrderHandler.call({value: mode});

@@ -434,20 +434,12 @@ msgstr ""
 msgid "Edit YAML"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
-msgid "Edit the full configuration here. DNS upstream options are available in the advanced form."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/forms/policy_rule.xml src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Enabled"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/SettingsController.php src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/forms/settings.xml src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Inspector.php src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Enhanced Mode"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Enter HTTP or HTTPS subscription URL"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Mihomo.xml
@@ -460,10 +452,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Mihomo.xml
 msgid "Enter an http(s) URL, or leave empty."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Enter dashboard access secret"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Mihomo.xml
@@ -520,10 +508,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/log.volt
 msgid "Filter log"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/log.volt
-msgid "Filter the loaded lines"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/forms/policy_rule.xml
@@ -850,10 +834,6 @@ msgstr ""
 msgid "No nameserver or nameserver-policy is configured: mihomo uses its default upstreams, which may not be pollution-resistant."
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
-msgid "No obvious DNS path problems."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/SettingsController.php src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Safety.php
 msgid "No output from the configuration test."
 msgstr ""
@@ -900,10 +880,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Note"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
-msgid "Nothing is bound yet — click Add, pick an interface and a proxy group, then Apply."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/RoutingController.php
@@ -1110,10 +1086,6 @@ msgstr ""
 msgid "Rule-based"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/network_status.volt
-msgid "Rules without an interface limit are listed separately and may also match these interfaces. Check their source and destination conditions in Rule details."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Running (memory)"
 msgstr ""
@@ -1128,10 +1100,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
 msgid "Save failed"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Save subscription settings before submitting an update."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/SettingsController.php
@@ -1156,10 +1124,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/forms/settings.xml
 msgid "Secret written into the generated configuration."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
-msgid "See DNS status for which interface uses mihomo DNS."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
@@ -1196,10 +1160,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/Api/SubscriptionController.php
 msgid "Set a subscription URL before starting an update."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Set a subscription URL in Settings to enable updates."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Menu/Menu.xml src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
@@ -1274,10 +1234,6 @@ msgstr ""
 msgid "Subscription"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Subscription Management"
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/controllers/OPNsense/Mihomo/forms/settings.xml src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
 msgid "Subscription URL"
 msgstr ""
@@ -1348,10 +1304,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Safety.php
 msgid "TUN mode is enabled (automatic route takeover off)"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
-msgid "TUN mode is off: the bindings below stay inactive until it is on. Enable it in Settings."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
@@ -1436,10 +1388,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "The service is not enabled at boot."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "The service is stopped. Use the start button in the page header to bring it up."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
@@ -1558,10 +1506,6 @@ msgstr ""
 msgid "Updating"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
-msgid "Updating the subscription rebuilds config.yaml from the subscription template, so manual edits are replaced. The current file is backed up as config.yaml.bak.sub_* first."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Upload"
 msgstr ""
@@ -1578,20 +1522,12 @@ msgstr ""
 msgid "Upstream policy"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Use %sSettings%s to enable it, then start it from the controls in the page header."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Validate"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
 msgid "Validate and save"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
-msgid "Validated with mihomo -t before it replaces the active file; the previous file is kept as a backup."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
@@ -1766,10 +1702,6 @@ msgstr ""
 msgid "not running"
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
-msgid "nothing bound"
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/models/OPNsense/Mihomo/Mihomo.xml
 msgid "redir-host"
 msgstr ""
@@ -1896,10 +1828,6 @@ msgstr ""
 msgid "Favorites could not be saved in this browser. They will last only for this page visit."
 msgstr ""
 
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Star groups to pin them first, or proxies to pin them first in each group. Favorites are saved in this browser; routing is unchanged."
-msgstr ""
-
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/log.volt
 msgid "Wrap lines"
 msgstr ""
@@ -1927,9 +1855,6 @@ msgstr ""
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Name (Z–A)"
 msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Favorites stay first. Name order uses natural numbers and ignores case. Resets on page reload."
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/network_status.volt
 msgid "Copy match"
@@ -2013,10 +1938,6 @@ msgid "Resume statistics"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Statistics auto refresh is paused. In-flight reads may finish; actions can still refresh results. Other panels remain live."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Copy source IP address"
 msgstr ""
 
@@ -2053,15 +1974,7 @@ msgid "No proxy names match the filter."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Case-insensitive name substring. Group latency tests still cover all nodes in the group."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Browser-only layout preference. Turn off to forget it."
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Compact overview (experimental)"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
@@ -2070,10 +1983,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Last delay: slowest first"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Uses the last recorded delay, which may be old. Failed and untested nodes sort last within each section. Sorting does not run tests or change selections."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/log.volt
@@ -2090,10 +1999,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Proxy latency summary"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Latest recorded results across all groups, not live availability. The name filter does not change these counts. Groups and built-in actions are excluded."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
@@ -2121,10 +2026,6 @@ msgid "Show hidden proxies"
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Names marked hidden"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Restore all proxies"
 msgstr ""
 
@@ -2134,10 +2035,6 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Name matches before hiding"
-msgstr ""
-
-#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
-msgid "Hiding changes only this page. Selected entries stay visible when they match the name filter. Routing and group latency tests are unchanged."
 msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
@@ -2162,4 +2059,68 @@ msgstr ""
 
 #: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
 msgid "Includes all reported groups. Automatic selections may change; null means no single selection was reported. Group and node names are included."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Counter options"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Statistics paused."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Compact view"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Service stopped."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Chart help"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Proxy display options"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Stars pin favorites in this browser. Hidden nodes and sorting reset on reload."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Latency shows the last test. Filtering and hiding nodes do not change group tests or routing."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/network_status.volt
+msgid "Rules without an interface limit may match multiple interfaces."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/log.volt
+msgid "Filter help"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/settings.volt
+msgid "DNS path details"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt
+msgid "TUN is off. Bindings are inactive."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
+msgid "Enter a subscription URL."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
+msgid "Save changes to enable updates."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
+msgid "Task details"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/subscription.volt
+msgid "Updating replaces manual YAML edits. A backup is saved."
 msgstr ""

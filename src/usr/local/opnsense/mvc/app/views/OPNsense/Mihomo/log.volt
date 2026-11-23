@@ -157,11 +157,10 @@
     <section class="col-xs-12">
         <div class="content-box">
             <div style="padding:12px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-                <b><i class="fa fa-file-text-o text-muted"></i> {{ lang._('Log File') }}</b>
-                <span style="margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; max-width:100%;">
+                <span style="display:flex; flex-wrap:wrap; gap:6px; max-width:100%;">
                     <select aria-label="{{ lang._('Log source') }}" id="log-source" class="form-control" style="width: auto; display: inline-block; height: 28px; padding: 2px 6px;">
-                        <option value="mihomo">{{ lang._('Core log') }} — /var/log/mihomo.log</option>
-                        <option value="subscription">{{ lang._('Subscription log') }} — /var/log/mihomo_sub.log</option>
+                        <option value="mihomo">{{ lang._('Core log') }}</option>
+                        <option value="subscription">{{ lang._('Subscription log') }}</option>
                     </select>
                     <select aria-label="{{ lang._('Lines') }}" id="log-lines" class="form-control" style="width: auto; display: inline-block; height: 28px; padding: 2px 6px;">
                         <option value="100">100</option>
@@ -176,16 +175,16 @@
             </div>
             <div style="padding: 14px;">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:12px;">
-                    <label for="log-filter" style="flex:0 0 auto; white-space:nowrap;">{{ lang._('Filter log') }}</label>
-                    <input id="log-filter" type="search" class="form-control" style="flex:1 1 200px; width:auto; max-width:100%;" placeholder="{{ lang._('Filter the loaded lines') }}" aria-describedby="log-search-help">
+                    <label for="log-filter" class="sr-only">{{ lang._('Filter log') }}</label>
+                    <input id="log-filter" type="search" class="form-control" style="flex:1 1 200px; width:auto; max-width:100%;" placeholder="{{ lang._('Filter log') }}" aria-describedby="log-search-help">
                     <button type="button" class="btn btn-xs btn-default" id="download-filteredAct" disabled title="{{ lang._('Download only the currently visible log lines') }}"><i class="fa fa-download fa-fw" aria-hidden="true"></i> {{ lang._('Download filtered log') }}</button>
-                    <label for="log-context" style="margin:0;">{{ lang._('Surrounding lines') }}</label>
+                    <label for="log-context" class="sr-only">{{ lang._('Surrounding lines') }}</label>
                     <select id="log-context" class="form-control" style="width:auto;" aria-describedby="log-search-help">
                         <option value="0" selected="selected">{{ lang._('Matches only') }}</option>
                         <option value="2">{{ lang._('2 before and after') }}</option>
                         <option value="5">{{ lang._('5 before and after') }}</option>
                     </select>
-                    <label for="log-level">{{ lang._('Log severity') }}</label>
+                    <label for="log-level" class="sr-only">{{ lang._('Log severity') }}</label>
                     <select id="log-level" class="form-control" style="width:auto;" aria-describedby="log-level-help">
                         <option value="all" selected="selected">{{ lang._('All levels') }}</option>
                         <option value="debug">{{ lang._('Debug') }}</option>
@@ -201,8 +200,11 @@
                     <label style="flex:0 0 auto; white-space:nowrap; font-weight:normal; margin:0;"><input id="log-hide-timestamps" type="checkbox"> {{ lang._('Hide timestamps') }}</label>
                     <span id="log-match-state" class="text-muted" role="status"></span>
                 </div>
-                <p id="log-search-help" class="text-muted">{{ lang._('Search is literal and case-insensitive. Context uses nearby loaded lines, respects severity, and shows overlapping lines only once.') }}</p>
-                <p id="log-level-help" class="text-muted">{{ lang._('Severity filters only loaded lines. Lines without a recognized level appear under Unknown level. Full log downloads include all levels.') }}</p>
+                <details>
+                    <summary>{{ lang._('Filter help') }}</summary>
+                    <p id="log-search-help" class="text-muted">{{ lang._('Search is literal and case-insensitive. Context uses nearby loaded lines, respects severity, and shows overlapping lines only once.') }}</p>
+                    <p id="log-level-help" class="text-muted">{{ lang._('Severity filters only loaded lines. Lines without a recognized level appear under Unknown level. Full log downloads include all levels.') }}</p>
+                </details>
                 <p id="log-state" class="text-muted" role="status"></p>
                 <textarea aria-label="{{ lang._('Log contents') }}" id="log-viewer" class="form-control" rows="30" wrap="soft" readonly
                           style="width: 100%; max-width: 100%; font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere;"></textarea>
