@@ -282,6 +282,7 @@
                 testNode: {{ lang._('Test node latency') | json_encode }},
                 copyName: {{ lang._('Copy proxy name') | json_encode }},
                 copySelection: {{ lang._('Copy group selection') | json_encode }},
+                latencyHistory: {{ lang._('Recent latency, oldest first') | json_encode }},
                 favoriteGroup: {{ lang._('Favorite group') | json_encode }},
                 favoriteProxy: {{ lang._('Favorite proxy') | json_encode }},
                 hideProxy: {{ lang._('Hide proxy until reload') | json_encode }},
@@ -1097,6 +1098,7 @@
                 </div>
                 <p id="proxy-snapshot-state" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere;"></p>
             </div>
+            <p class="text-muted" style="padding:0 12px;">{{ lang._('Recent latency: up to 10 controller tests, oldest first. Each chart has its own scale; crosses mark timeouts. Hover for values. No extra tests are run.') }}</p>
             <p class="text-muted" style="padding:0 12px;">{{ lang._('Star groups to pin them first, or proxies to pin them first in each group. Favorites are saved in this browser; routing is unchanged.') }}</p>
             <p id="proxy-favorites-state" class="text-muted" role="status" style="padding:0 12px;"></p>
             <div class="form-inline" style="padding:0 12px;">
