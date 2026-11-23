@@ -218,8 +218,8 @@
             this.interval = interval;
             this.options = options || {};
             this.hidden = this.options.hidden || (() => document.hidden);
-            this.schedule = this.options.schedule || setTimeout;
-            this.cancel = this.options.cancel || clearTimeout;
+            this.schedule = this.options.schedule || ((callback, delay) => setTimeout(callback, delay));
+            this.cancel = this.options.cancel || (timer => clearTimeout(timer));
             this.timer = null;
             this.pending = false;
             this.failures = 0;
@@ -256,12 +256,16 @@
         }
         stop() { this.stopped = true; this.cancel(this.timer); }
     }
-    function runLimited(items, limit, worker, progress, done) {
+    function runLimited(items, limit, worker, progress, done, shouldContinue) {
         let next = 0, active = 0, completed = 0, failed = 0;
         let cancelled = false, finished = false;
         const state = () => ({completed, total: items.length, failed, cancelled, skipped: cancelled ? items.length - next : 0});
         function pump() {
             if (finished) { return; }
+            if (!cancelled && shouldContinue && !shouldContinue()) {
+                cancelled = true;
+                progress(state());
+            }
             if (active === 0 && (cancelled || completed === items.length)) {
                 finished = true; done(state()); return;
             }
@@ -285,6 +289,20 @@
             progress(state());
             pump();
         }};
+    }
+    // Probe concrete members once, excluding nested groups and built-in actions.
+    function automaticTestNames(groups) {
+        const groupNames = new Set(groups.map(group => decodeApiText(group.name)));
+        const names = new Set();
+        groups.forEach(group => (group.members || []).forEach(member => {
+            const name = decodeApiText(member.name);
+            const type = String(member.type || '').toLowerCase().replace(/[-_ ]/g, '');
+            if (name && type && !groupNames.has(name)
+                && !/^(direct|reject|rejectdrop|pass|compatible|dns|selector|urltest|fallback|loadbalance|relay)$/.test(type)) {
+                names.add(name);
+            }
+        }));
+        return Array.from(names);
     }
     // Browser-local display preferences; names are decoded once at the API boundary.
     class ProxyFavorites {
@@ -490,5 +508,5 @@
         probe.remove();
         return {text, down, up, grid: border};
     }
-    return {formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport};
+    return {formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport, automaticTestNames};
 }));
