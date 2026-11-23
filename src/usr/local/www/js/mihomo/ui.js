@@ -20,6 +20,12 @@
         return rawBytes ? value.toLocaleString(locale || undefined, {maximumFractionDigits: 0}) + ' B'
             : formatBytes(value, locale);
     }
+    // Total hours (not a clock time) remain unbounded across multiple days.
+    function formatUptime(seconds) {
+        if (!Number.isSafeInteger(seconds) || seconds < 0) { return null; }
+        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+            .map(value => String(value).padStart(2, '0')).join(':');
+    }
     // Internal OPNsense API responses use htmlspecialchars(..., ENT_NOQUOTES).
     // Decode exactly one layer, preserving entities that are literal file data.
     function decodeApiText(value) {
@@ -658,5 +664,5 @@
         probe.remove();
         return {text, down, up, grid: border};
     }
-    return {formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport, automaticTestNames, ProxySnapshots, planProxySnapshot, fastestProxy, proxyGroupSignature, renderConnectionClients};
+    return {formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport, automaticTestNames, ProxySnapshots, planProxySnapshot, fastestProxy, proxyGroupSignature, renderConnectionClients, formatUptime};
 }));

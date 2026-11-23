@@ -90,6 +90,8 @@ Experimental automatic proxy selection defaults **OFF**. In Overview → Proxy G
 
 After manually choosing a node in a **URLTest** or **Fallback** group, click **Resume automatic selection** on its card in **Proxy Groups** to clear that override. Mihomo resumes the group's configured policy and the overview refreshes the actual selection; the selected node may stay the same. This uses the core's reset API, including its selection-cache handling, without editing YAML or restarting the service. The button appears only for groups reporting a manual override. Selector groups are excluded: the core's reset API does not restore their `default-selected` value. Failed resets are reported and can be retried.
 
+**Core uptime** on the overview shows the verified core process age as hours:minutes:seconds (hours can exceed 24), sampled with Current forwarding every 30 seconds. **Last successful start / reload** shows the browser-local time of the last service start or restart that passed the rc.d startup check; this plugin applies reloads by restarting the core. The record survives stops and failed starts during the current boot, resets on reboot, and is unavailable until the first recorded success after upgrading. Saving a file does not update it; reloads through an external controller are not tracked. A stopped or unidentified core has no uptime, and a failed runtime read clears both timing values until polling recovers. These are observations, not health checks.
+
 ![Mihomo overview with live metrics and traffic history](docs/assets/overview.png)
 
 These screenshots show the actual interface with sensitive information blurred by a local script. Colors inherit the system theme; pictured configuration values illustrate the interface only.

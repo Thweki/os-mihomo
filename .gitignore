@@ -53,6 +53,7 @@ images/
 !/tests/fixtures/routing/legacy.xml
 !/tests/fixtures/routing/native.pf
 !/tests/fixtures/routing/legacy.pf
+!/tests/test_service.py
 !/tests/test_writes.php
 !/tests/test_network.php
 !/tests/fixtures/
