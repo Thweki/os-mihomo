@@ -150,7 +150,7 @@ class Controller
         // A shared node's history only needs to be read once per response, even if untested.
         $delays = [];
         foreach ($proxies as $name => $node) {
-            if (empty($node['all'])) {
+            if (!is_array($node['all'] ?? null)) {
                 continue;   /* 非分组节点 */
             }
             $members = [];
