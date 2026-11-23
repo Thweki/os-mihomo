@@ -29,6 +29,12 @@
         .mihomo-proxy-panel .mihomo-search { width: 100%; }
         .mihomo-proxy-panel .nav-tabs > li { width: 50%; }
     }
+    #proxy-groups .list-group { container-type: inline-size; }
+    @container (max-width: 28em) {
+        #proxy-groups .list-group-item { flex-wrap: wrap; }
+        /* Reserve the first row for the favorite and node name. */
+        #proxy-groups .cmd-select { flex-basis: calc(100% - 4em) !important; }
+    }
     @media (pointer: coarse) {
         .mihomo-option button, .mihomo-disclosure { min-block-size: 44px; }
     }
