@@ -596,7 +596,7 @@ assert.equal(charts[2].querySelectorAll('circle[cx]').length, 0);
 assert.equal(charts[2].querySelectorAll('path[d]').length, 2);
 assert.equal(charts[3].querySelectorAll('path[d]')[0].attrs.d, 'M36 12h8');
 assert(!charts[3].attrs['aria-label'].includes('<script>'));
-assert.equal(groupBox.querySelectorAll('span[title]')[0].attrs.title, charts[0].attrs['aria-label']);
+assert.equal(groupBox.querySelectorAll('span[title]').find(node => node.children.includes(charts[0])).attrs.title, charts[0].attrs['aria-label']);
 assert.equal(groups[0].members[0].delay_history.length, 12, 'Rendering does not mutate API data');
 console.log('Latency sparklines: bounded samples, gaps, timeouts, scale and accessible values passed');
 
@@ -664,7 +664,7 @@ deepGroups[12000].members.push(candidate('exit', 'Direct'));
 assert.equal(UI.emptyProxyGroups(deepGroups).size, 0);
 const warningBox = doc.createElement('div');
 const warningLabels = {memberCount: '成员数：%s', emptyGroup: '无可用代理', emptyGroupHint: '基于最近的延迟结果'};
-UI.renderProxyGroups(warningBox, emptyGroups, warningLabels, String, () => '', null, new Set(warnedNames));
+UI.renderProxyGroups(warningBox, emptyGroups, warningLabels, String, () => '', null, 'config', new Set(warnedNames));
 const warningBadges = box => box.querySelectorAll('span[data-empty-group]');
 assert.deepEqual(warningBadges(warningBox).map(node => node.attrs['data-empty-group']), warnedNames);
 warningBadges(warningBox).forEach(node => {
@@ -680,6 +680,23 @@ warningBox.children[0].children.forEach(column => {
     }
 });
 console.log('Empty-group warnings: failures, unknowns, built-ins, nested groups, cycles, deep graphs and collapsed headers passed');
+
+// Browser timers reject a receiver other than their global object.
+const timerContext = vm.createContext({document: {hidden: false}});
+vm.runInContext([
+    'function setTimeout(callback, delay) { "use strict";',
+    '    if (this !== undefined && this !== globalThis) { throw new TypeError("Illegal invocation"); }',
+    '    return 1;',
+    '}',
+    'function clearTimeout(timer) { "use strict";',
+    '    if (this !== undefined && this !== globalThis) { throw new TypeError("Illegal invocation"); }',
+    '}'
+].join('\n'), timerContext);
+vm.runInContext(fs.readFileSync(require.resolve('../src/usr/local/www/js/mihomo/ui.js'), 'utf8'), timerContext);
+assert.doesNotThrow(() => vm.runInContext(
+    'const poller = new MihomoUI.Poller(done => done(true), 2000); poller.refresh(); poller.stop();',
+    timerContext
+));
 
 // Fake timers prove non-overlap, hidden pause/resume, exponential retry and recovery.
 let hidden = false, callback, calls = 0, scheduled = null;
@@ -878,7 +895,7 @@ const connectionContext = {
                 }
             };
         }
-        return {text() {}, tooltip() {}, off() { return this; }, on(event, callback) {
+        return {text() {}, tooltip() {}, change() {}, prop() { return this; }, each() { return this; }, off() { return this; }, on(event, callback) {
             if (selector === '.cmd-connection-details') { assert.equal(event, 'click'); detailClick = callback; }
         }};
     }
@@ -920,10 +937,10 @@ new vm.Script(indexView.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
     .replace(/\{\{[\s\S]*?\}\}/g, '"translated"'), {filename: 'index.volt'});
 // Run the actual connection-grid setup and change handler. The grid owns text
 // search and paging; we must retain its request fields when adding the scope.
-const connectionScript = indexView.match(/        \$\("#grid-connections"\)\.UIBootgrid\([\s\S]*?(?=        function closeConnections)/)[0]
+const scopeConnectionScript = indexView.match(/        \$\("#grid-connections"\)\.on\([\s\S]*?(?=        function closeConnections)/)[0]
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 let connectionConfig, scopeChange, connectionScope = 'all', connectionReloads = 0;
-const connectionGrid = {
+const scopeConnectionGrid = {
     UIBootgrid(config) { connectionConfig = config; return this; },
     on() { return this; },
     bootgrid(command) { assert.equal(command, 'reload'); connectionReloads++; }
@@ -934,9 +951,10 @@ const processDoc = {createElement(tag) {
     Object.defineProperty(node, 'outerHTML', {get: () => JSON.stringify({tag, attrs: node.attrs, text: node.textContent})});
     return node;
 }};
-vm.runInNewContext(connectionScript, {
+vm.runInNewContext(scopeConnectionScript, {
+    connectionAddressCell() {},
     $: selector => {
-        if (selector === '#grid-connections') { return connectionGrid; }
+        if (selector === '#grid-connections') { return scopeConnectionGrid; }
         assert.equal(selector, '#connection-search-scope');
         return {val: () => connectionScope, change: handler => { scopeChange = handler; }};
     },
@@ -967,7 +985,8 @@ for (const [row, expected, path] of [
     assert.deepEqual(rendered, {tag: 'span', attrs: {title: path}, text: expected}, 'Process names and paths use text nodes with one decode');
 }
 console.log('Connection search scope requests, controls and safe process rendering: all checks passed');
-const overviewFunction = indexView.match(/        function loadOverview\(done\) \{[\s\S]*?\n        \}/)[0]
+const overviewSource = indexView.match(/        function loadOverview\(done\) \{[\s\S]*?\n        \}/)[0];
+const overviewFunction = overviewSource
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 const overviewRequests = [];
 let now = 100000;
@@ -1030,7 +1049,7 @@ console.log('Traffic chart localized labels, gaps and formatter reuse: all check
 // Run the real totals control, render and request paths together. A display change
 // must use the latest response without adding requests or traffic-history samples.
 const totalsScript = indexView.slice(indexView.indexOf('        let latestTotals = null;'),
-    indexView.indexOf(overviewFunction) + overviewFunction.length)
+    indexView.indexOf(overviewSource) + overviewSource.length)
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 const totalControls = new Map(), totalRequests = [], totalHistory = new UI.TrafficHistory();
 let totalsNow = 100000, chartDraws = 0, historySaves = 0;
@@ -1047,8 +1066,9 @@ function totalControl(selector) {
     return totalControls.get(selector);
 }
 const totalsContext = {
+    document: {getElementById: () => null},
     $: totalControl, Date: {now: () => totalsNow}, lastMetadata: 0, lastHistorySave: 0, processMemory: 1536,
-    MihomoUI: {...UI, formatTrafficTotal: (value, raw) => UI.formatTrafficTotal(value, raw, 'en-US')},
+    MihomoUI: {...UI, renderConnectionClients() {}, formatTrafficTotal: (value, raw) => UI.formatTrafficTotal(value, raw, 'en-US')},
     fmtBytes: value => UI.formatBytes(value, 'en-US'), fmtCount: String,
     fmtRate: value => UI.formatBytes(value, 'en-US') + '/s',
     trafficHistory: totalHistory, drawTraffic: () => chartDraws++,
@@ -1172,7 +1192,7 @@ testProxyCopy().catch(error => { console.error(error); process.exitCode = 1; });
 
 // Run the dashboard polling wiring and real overview renderer with controlled time.
 // Pausing affects automatic statistics reads, not other panels or explicit actions.
-const dashboardPollingScript = indexView.match(/        const overviewPoller =[\s\S]*?        window.addEventListener\('pagehide'[^\n]+/)[0];
+const dashboardPollingScript = indexView.match(/        const overviewPoller =[\s\S]*?(?=\n    \}\);\n<\/script>)/)[0];
 const overviewRenderScript = indexView.match(/        function renderOverview\(data\) \{[\s\S]*?\n        \}/)[0];
 const translate = script => script.replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g,
     (_, label) => JSON.stringify(label));
@@ -1201,6 +1221,7 @@ function dashboardFixture() {
     const traffic = new UI.TrafficHistory();
     const context = vm.createContext({
         MihomoUI: {...UI, Poller: DashboardPoller}, document, $: element,
+        renderClients() {}, autoTestAttempted: false, autoTestCancelled: false,
         window: {addEventListener: (event, handler) => { pageEvents[event] = handler; }},
         Date: {now: () => time}, trafficHistory: traffic, processMemory: null, lastHistorySave: time, latestTotals: null, trafficTotals: new UI.TrafficTotals(), renderTrafficTotals: () => {},
         fmtCount: String, fmtBytes: String, fmtRate: String, drawTraffic: () => {},
@@ -1406,8 +1427,8 @@ function trafficPage() {
         return elements.get(selector);
     };
     const context = vm.createContext({
-        MihomoUI: {...UI, formatTrafficTotal: (value, raw) => UI.formatTrafficTotal(value, raw, 'en-US')},
-        $: element, document: {}, Date: {now: () => now},
+        MihomoUI: {...UI, renderConnectionClients() {}, formatTrafficTotal: (value, raw) => UI.formatTrafficTotal(value, raw, 'en-US')},
+        $: element, document: {getElementById: () => null}, Date: {now: () => now},
         fmtBytes: value => UI.formatBytes(value, 'en-US'), fmtCount: String,
         fmtRate: value => UI.formatBytes(value, 'en-US') + '/s',
         sessionStorage: {getItem() { throw new Error('Storage denied'); }, setItem() { throw new Error('Storage denied'); }},
@@ -1510,8 +1531,6 @@ networkRequests[5].done({status: 'failed', message: 'Configuration changed'}, 's
 assert.equal(networkDialogs.length, 1, 'A conflicting network plan cannot offer apply');
 console.log('Network plan/apply revision handoff and conflicting preview: all checks passed');
 // B7: render the real routing state labels, including disabled and unreadable PF.
-const routingView = fs.readFileSync(require('node:path').join(__dirname,
-    '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt'), 'utf8');
 const stateRenderer = routingView.match(/function stateText\(row\) \{[\s\S]*?\n        \}/)[0]
     .replace(/\{\{\s*lang\._\('([^']+)'\)\s*\|\s*json_encode\s*\}\}/g, (_, value) => JSON.stringify(value));
 const renderState = vm.runInNewContext('(' + stateRenderer + ')');
@@ -1725,6 +1744,8 @@ function autoTestPage(saved, storageBlocked = false) {
         if (!elements.has(selector)) {
             elements.set(selector, {
                 checked: false, disabled: false, label: '', handlers: {},
+                click(handler) { this.handlers.click = handler; return this; },
+                empty() { this.label = ''; return this; },
                 prop(key, value) { if (value === undefined) { return this[key]; } this[key] = value; return this; },
                 on(event, selectorOrFn, fn) { this.handlers[fn ? event + ':' + selectorOrFn : event] = fn || selectorOrFn; return this; },
                 text(value) { this.label = value; return this; }, append(text) { this.label += text; return this; },
@@ -1743,7 +1764,7 @@ function autoTestPage(saved, storageBlocked = false) {
         ajaxGet: (url, data, done) => reads.push({url, data, done}),
         ajaxCall: (url, data, done) => probes.push({url, data, done}),
         loadOverview: done => done(true), loadServiceState: done => done(true),
-        trafficHistory: {add: () => {}}, lastMetadata: 0
+        trafficHistory: {add: () => {}}, lastMetadata: 0, fmtCount: String, updateTestAll() {}
     });
     // The production Poller defaults live in its module scope; inject fake timers
     // and visibility while retaining the actual non-overlapping poll behavior.
@@ -1853,8 +1874,6 @@ console.log('Experimental automatic latency: default-off, storage, opt-in, dedup
 // not the visible page. The DOM fixture rejects dynamic HTML parsing.
 const rulesView = fs.readFileSync(require('node:path').join(__dirname,
     '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/runtime_rules.volt'), 'utf8');
-const routingView = fs.readFileSync(require('node:path').join(__dirname,
-    '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/routing.volt'), 'utf8');
 assert(routingView.includes('href="#routing-rules"') && routingView.includes("partial('OPNsense/Mihomo/runtime_rules')"),
     'Policy Routing exposes the runtime-rule explorer');
 const rulesScript = rulesView.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
@@ -2006,12 +2025,13 @@ assert(indexView.includes('id="stat-uptime"') && indexView.includes('id="stat-la
 console.log('Core uptime, reload timestamps, stopped cores, failed polls and recovery: all checks passed');
 // Execute the real overview renderer and request callback for rule-count lifecycle.
 const ruleLabels = new Map();
-const ruleRequests = [];
+const ruleCountRequests = [];
 const ruleContext = {
+    renderClients() {}, renderTrafficTotals() {}, trafficTotals: new UI.TrafficTotals(), latestTotals: null,
     Date: {now: () => now}, processMemory: null, lastHistorySave: now, lastMetadata: 0,
     fmtCount: value => Number(value).toLocaleString('en-US'), fmtBytes: String,
     trafficHistory: {add: () => ({down: null, up: null})}, drawTraffic: () => {},
-    ajaxGet: (url, data, done) => ruleRequests.push({data, done}),
+    ajaxGet: (url, data, done) => ruleCountRequests.push({data, done}),
     $: selector => ({
         text: value => ruleLabels.set(selector, value), data: () => false, val: () => {}
     })
@@ -2036,17 +2056,17 @@ assert.equal(renderRuleCount({ready: false}), 'Unavailable', 'Lost runtime clear
 assert.equal(renderRuleCount({ruleCount: 2}, false), 'Unavailable', 'Stopped controller clears the count');
 assert.equal(renderRuleCount({ruleCount: 4}), '4', 'Controller recovery restores the count');
 vm.runInNewContext('loadOverview();', ruleContext);
-ruleRequests.at(-1).done(null, 'error');
+ruleCountRequests.at(-1).done(null, 'error');
 assert.equal(ruleLabels.get('#stat-rules'), 'Unavailable', 'Transport failure clears the cached count');
 now += 2000;
 vm.runInNewContext('loadOverview();', ruleContext);
-assert.equal(ruleRequests.at(-1).data.metadata, 1, 'Recovery requests fresh metadata');
-ruleRequests.at(-1).done({runtime: {ready: true, ruleCount: 7}, controller: {alive: true}}, 'success');
+assert.equal(ruleCountRequests.at(-1).data.metadata, 1, 'Recovery requests fresh metadata');
+ruleCountRequests.at(-1).done({runtime: {ready: true, ruleCount: 7}, controller: {alive: true}}, 'success');
 assert.equal(ruleLabels.get('#stat-rules'), '7');
 now += 2000;
 vm.runInNewContext('loadOverview();', ruleContext);
-assert.equal(ruleRequests.at(-1).data.metadata, 0);
-ruleRequests.at(-1).done({runtime: {ready: true}, controller: {alive: true}}, 'success');
+assert.equal(ruleCountRequests.at(-1).data.metadata, 0);
+ruleCountRequests.at(-1).done({runtime: {ready: true}, controller: {alive: true}}, 'success');
 assert.equal(ruleLabels.get('#stat-rules'), '7');
 console.log('Overview rule counts: formatting, zero, unavailable, reload, fast polling and recovery passed');
 // Exercise the actual mode hint, overview renderer and mode-change handler together.
@@ -2203,6 +2223,9 @@ const groupContext = vm.createContext({
                 .filter(node => node.attrs.class.includes(' cmd-test')).forEach(node => fn.call(node))};
         }
         if (selector.startsWith('#proxy-note-')) { return noteControl(selector); }
+        if (selector === '#proxy-autoswitch-state') { return {empty() {}}; }
+        if (selector === '#stop-proxy-tests') { return {prop() {}}; }
+        if (selector === '#proxy-health-summary') { return {text() {}}; }
         if (selector === '#proxy-groups .cmd-test, #proxy-groups .cmd-test-group') {
             return {prop: (key, value) => { assert.equal(key, 'disabled'); testsDisabled = value; }};
         }
@@ -2313,9 +2336,9 @@ assert.deepEqual(JSON.parse(UI.exportSelections([], capturedAt)), {capturedAt, g
 // is available: the read-only textarea must be sufficient to copy the report.
 const exportScript = indexView.match(/        let exportingSelections = false;[\s\S]*?(?=        let copying = false;)/)[0]
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
-const exportControls = new Map(), exportRequests = [];
-function exportControl(selector) {
-    if (!exportControls.has(selector)) {
+const selectionExportControlsFixture2 = new Map(), exportRequestsFixture3 = [];
+function selectionExportControl(selector) {
+    if (!selectionExportControlsFixture2.has(selector)) {
         const item = {value: '', label: '', handlers: {}, hidden: true, disabled: false, focused: false, selected: false,
             prop(key, value) { this[key] = value; return this; },
             val(value) { this.value = value; return this; },
@@ -2324,27 +2347,27 @@ function exportControl(selector) {
             on(event, handler) { this.handlers[event] = handler; return this; },
             focus() { this.focused = true; }, select() { this.selected = true; }};
         item[0] = item;
-        exportControls.set(selector, item);
+        selectionExportControlsFixture2.set(selector, item);
     }
-    return exportControls.get(selector);
+    return selectionExportControlsFixture2.get(selector);
 }
 vm.runInNewContext(exportScript, {
-    $: exportControl, MihomoUI: UI,
-    ajaxGet: (url, params, done) => exportRequests.push({url, params, done})
+    $: selectionExportControl, MihomoUI: UI,
+    ajaxGet: (url, params, done) => exportRequestsFixture3.push({url, params, done})
 });
-const exportButton = exportControl('#export-selections');
-const exportField = exportControl('#selection-export-text');
-const exportPanel = exportControl('#selection-export-panel');
-const exportState = exportControl('#selection-export-state');
-const exportClick = () => exportButton.handlers.click();
-assert.equal(exportRequests.length, 0, 'Export is strictly on demand');
+const exportButtonFixture4 = selectionExportControl('#export-selections');
+const exportField = selectionExportControl('#selection-export-text');
+const exportPanel = selectionExportControl('#selection-export-panel');
+const exportState = selectionExportControl('#selection-export-state');
+const exportClick = () => exportButtonFixture4.handlers.click();
+assert.equal(exportRequestsFixture3.length, 0, 'Export is strictly on demand');
 exportClick(); exportClick();
-assert.equal(exportRequests.length, 1, 'Repeated clicks must not overlap requests');
-assert.equal(exportRequests[0].url, '/api/mihomo/dashboard/proxies');
-assert.equal(Object.keys(exportRequests[0].params).length, 0);
-assert.equal(exportButton.disabled, true);
-exportRequests[0].done({ready: true, groups: selectionGroups}, 'success');
-assert.equal(exportButton.disabled, false);
+assert.equal(exportRequestsFixture3.length, 1, 'Repeated clicks must not overlap requests');
+assert.equal(exportRequestsFixture3[0].url, '/api/mihomo/dashboard/proxies');
+assert.equal(Object.keys(exportRequestsFixture3[0].params).length, 0);
+assert.equal(exportButtonFixture4.disabled, true);
+exportRequestsFixture3[0].done({ready: true, groups: selectionGroups}, 'success');
+assert.equal(exportButtonFixture4.disabled, false);
 assert.equal(exportPanel.hidden, false);
 assert(exportField.focused && exportField.selected, 'The snippet is ready for manual copy');
 const exportedReport = JSON.parse(exportField.value);
@@ -2356,26 +2379,26 @@ assert.equal(exportField.value.includes('changed since export'), false, 'A repor
 exportClick();
 assert.equal(exportField.value, '', 'A new read clears the previous report');
 assert.equal(exportPanel.hidden, true);
-exportRequests.at(-1).done({ready: true, groups: selectionGroups}, 'success');
+exportRequestsFixture3.at(-1).done({ready: true, groups: selectionGroups}, 'success');
 assert.equal(JSON.parse(exportField.value).groups[0].selected, 'changed since export', 'Each export reads fresh selections');
-exportControl('#selection-export-dismiss').handlers.click();
+selectionExportControl('#selection-export-dismiss').handlers.click();
 assert.equal(exportPanel.hidden, true);
 assert.equal(exportField.value, '');
 assert.equal(exportState.label, '');
-assert.equal(exportButton.focused, true);
+assert.equal(exportButtonFixture4.focused, true);
 for (const [data, status] of [
     [null, 'error'], [{ready: false, groups: selectionGroups}, 'success'],
     [{ready: true, groups: selectionGroups}, 'error'], [{ready: true}, 'success']
 ]) {
     exportClick();
-    exportRequests.at(-1).done(data, status);
-    assert.equal(exportButton.disabled, false, 'A failed read permits retry');
+    exportRequestsFixture3.at(-1).done(data, status);
+    assert.equal(exportButtonFixture4.disabled, false, 'A failed read permits retry');
     assert.equal(exportPanel.hidden, true);
     assert.equal(exportField.value, '', 'Never offer stale data after a failed export');
     assert.equal(exportState.label, 'Could not read current selections. Try exporting again.');
 }
 exportClick();
-exportRequests.at(-1).done({ready: true, groups: []}, 'success');
+exportRequestsFixture3.at(-1).done({ready: true, groups: []}, 'success');
 assert.equal(exportState.label, 'No proxy groups are defined in the configuration.');
 assert.equal(exportPanel.hidden, true);
 assert.match(indexView, /<textarea[^>]*id="selection-export-text"[^>]* readonly[^>]*aria-describedby="selection-export-help"/);
@@ -2442,21 +2465,21 @@ const snapshotScript = indexView.slice(indexView.indexOf('        let testing = 
 assert(snapshotScript.includes('proxy-snapshot-restore'), 'The overview must wire snapshot controls');
 function snapshotPage(storage = memoryStorage()) {
     const items = new Map(), gets = [], posts = [], confirms = [];
-    const document = {createElement: tag => new DomNode(document, tag), getElementById: id => item('#' + id)[0]};
+    const document = {hidden: false, addEventListener() {}, createElement: tag => new DomNode(document, tag), getElementById: id => item('#' + id)[0]};
     function item(selector) {
         if (typeof selector !== 'string') { return selector; }
         if (!items.has(selector)) {
             items.set(selector, {0: document.createElement('select'), value: '', label: '', handlers: {}, disabled: false,
                 val(value) { if (value === undefined) { return this.value; } this.value = value; return this; },
-                text(value) { this.label = value; return this; }, empty() { this.label = ''; return this; },
+                text(value) { if (value === undefined) { return this.label; } this.label = value; return this; }, empty() { this.label = ''; return this; },
                 prop(key, value) { this[key] = value; return this; },
                 on(event, selector, fn) { this.handlers[fn ? selector : event] = fn || selector; return this; }});
         }
         return items.get(selector);
     }
     const page = {item, gets, posts, confirms, refreshes: 0, renders: 0, confirm: true};
-    const context = vm.createContext({document, $: item, MihomoUI: UI,
-        window: {get localStorage() { if (!storage) { throw new Error('denied'); } return storage; },
+    const context = vm.createContext({document, $: item, MihomoUI: UI, fmtCount: String, updateTestAll() {},
+        window: {addEventListener() {}, get localStorage() { if (!storage) { throw new Error('denied'); } return storage; },
             confirm: text => { confirms.push(text); return page.confirm; }},
         ajaxGet: (url, data, done) => gets.push({url, data, done}),
         ajaxCall: (url, data, done) => posts.push({url, data, done}),
@@ -2492,7 +2515,7 @@ assert.equal(page.posts[0].url, '/api/mihomo/dashboard/select_proxy');
 assert.deepEqual({...page.posts[0].data}, {group: '__proto__', member: 'literal &gt; <node>'});
 const readsWhileBusy = page.gets.length;
 page.click('save'); page.click('delete'); page.click('restore'); page.poll();
-page.item('#proxy-groups').handlers['.cmd-select']();
+page.item('#proxy-groups').handlers['.cmd-select'].call({closest: () => ({attr: () => ''})});
 assert.equal(page.gets.length, readsWhileBusy);
 assert.equal(page.posts.length, 1, 'Manual selections cannot interleave with restore');
 page.posts[0].done({status: 'ok'}, 'success');
@@ -2553,6 +2576,7 @@ const clientScript = indexView.match(/        let renderedClients;[\s\S]*?(?=   
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 const clientBox = doc.createElement('div'), clientRequests = [], clientPollResults = [];
 const clientContext = vm.createContext({
+    trafficTotals: new UI.TrafficTotals(), latestTotals: null, renderTrafficTotals() {},
     document: {getElementById: id => { assert.equal(id, 'client-traffic'); return clientBox; }},
     $: () => ({text() {}, val() {}, data() { return false; }}),
     MihomoUI: UI, lastMetadata: 0, lastHistorySave: 0, processMemory: null,
@@ -2893,7 +2917,7 @@ function autoHarness() {
         }
         return nodes.get(selector);
     }
-    const context = vm.createContext({MihomoUI: UI, renderedGroups: JSON.stringify([autoGroup]), $: node,
+    const context = vm.createContext({MihomoUI: UI, latestGroups: {ready: true, groups: [autoGroup]}, favorites: null, nodeOrder: 'config', updateTestAll() {}, $: node,
         document: {hidden: false, addEventListener: (event, handler) => { events[event] = handler; }},
         window: {addEventListener: (event, handler) => { events[event] = handler; }},
         ajaxCall: (url, params, done) => calls.push({url, params, done}),
@@ -2967,7 +2991,7 @@ assert.equal(auto.gets.length, 0, 'Opting in mid-run cannot authorize a switch')
 auto = autoHarness(); auto.toggle(true); auto.start(null); auto.completeTests();
 assert.equal(auto.gets.length, 0, 'Individual node tests never switch groups');
 auto = autoHarness(); auto.toggle(true);
-auto.context.renderedGroups = JSON.stringify([{...autoGroup, type: 'URLTest'}]);
+auto.context.latestGroups = {ready: true, groups: [{...autoGroup, type: 'URLTest'}]};
 auto.start(); auto.completeTests(); assert.equal(auto.gets.length, 0);
 auto = autoHarness(); auto.toggle(true); auto.start(); auto.completeTests(); auto.validate();
 auto.writes()[0].done({status: 'failed'}, 'success');
@@ -3034,7 +3058,8 @@ assert.deepEqual(selectedNames(), beforeResetSelection, 'Reset does not guess th
 resetResponse.groups[0].canReset = false;
 pollGroups(resetResponse);
 assert.deepEqual(resetButtons().map(node => node.attrs['data-group']), ['Fallback'], 'Cleared overrides disappear after refresh');
-selectionHandlers['.cmd-select'].call(selectButtons()[0]);
+selectionHandlers['.cmd-select'].call(selectButtons().find(button => pollingBox.querySelectorAll('li[data-member]')
+    .some(node => node.attrs['data-member'] === 'First' && node.contains(button))));
 assert.equal(selectionRequests[3].url, '/api/mihomo/dashboard/select_proxy');
 assert.deepEqual(JSON.parse(JSON.stringify(selectionRequests[3].params)), {group: resetName, member: 'First'});
 selectionHandlers['.cmd-reset-group'].call(resetButtons()[0]);
@@ -3140,7 +3165,7 @@ const wholeGroup = pollingBox.querySelectorAll('button[data-group]').find(button
 nodeOrderHandler.call({value: 'name-asc'});
 dashboardFavorites.toggle('proxies', 'Other');
 testGroupHandler.call(wholeGroup);
-assert.deepEqual(foldedTestNames, ['Other', 'literal &gt;', 'ZA [a.*]', 'ZA & Zurich', '中文节点'],
+assert.deepEqual(foldedTestNames, ['Other', ...['literal &gt;', 'ZA [a.*]', 'ZA & Zurich', '中文节点'].sort(new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'}).compare)],
     'Filtered groups still probe every exact name in prior natural/favorite order');
 for (const mode of ['delay-asc', 'delay-desc']) {
     nodeOrderHandler.call({value: mode});
@@ -3205,6 +3230,9 @@ vm.runInNewContext(countFunction + connectionScript, {
             return {text: value => { visibleConnectionCount = value; }};
         }
         if (selector === '[data-toggle="tooltip"]') { return {tooltip: () => {}}; }
+        if (selector === '#grid-connections tbody .cmd-close-connection') { return {each() {}}; }
+        if (selector.startsWith('#close-')) { return {prop() {}, on() {}}; }
+        if (selector === '#connection-search-scope') { return {change() {}}; }
         assert(['.cmd-close-connection', '.cmd-connection-details'].includes(selector));
         return {off() { return this; }, on() { return this; }};
     }
@@ -3258,9 +3286,9 @@ for (const rule of [null, {}, {source: '', destination: 'any'}, {source: 'any'},
 
 // Execute the shared view, including rendering, clipboard promises and refreshes.
 // The fixture never parses dynamic HTML and never talks to a real clipboard/API.
-const networkView = fs.readFileSync(require('node:path').join(__dirname,
+const networkViewFixture5 = fs.readFileSync(require('node:path').join(__dirname,
     '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/network_status.volt'), 'utf8');
-const networkScript = networkView.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
+const networkScript = networkViewFixture5.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label))
     .replace(/\{\{ network_id \| json_encode \}\}/g, '"test-network"');
 class NetworkNode {
@@ -3317,7 +3345,7 @@ async function testRuleCopy() {
     assert(first.markup.includes('type="button"'), 'Native buttons support keyboard activation');
     assert.equal(first.attrs['aria-label'], 'Copy match: ' + match);
     assert.equal(nodes.get('.network-details-body').children[0].children[3].label, '! 192.0.2.0/24 port = { 80, 443 }');
-    assert(networkView.includes('class="network-copy-state text-muted" role="status" aria-live="polite"'));
+    assert(networkViewFixture5.includes('class="network-copy-state text-muted" role="status" aria-live="polite"'));
     let finishCopy;
     clipboard.writeText = value => { copied.push(value); return new Promise(resolve => { finishCopy = resolve; }); };
     const pending = first.handler.call(first);
@@ -3511,6 +3539,7 @@ const summaryHandler = indexView.match(/        function loadGroups\(done\) \{[\
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, msg) => JSON.stringify(msg));
 let summaryStatus = 'Loading …', summaryWrites = 0, groupWrites = 0, summaryRequests = 0, saidDone;
 const summaryContext = vm.createContext({
+    selecting: false, snapshotBusy: false, groupsRevision: 0, autoTestEnabled: false, updateTestAll() {},
     testing: false, MihomoUI: UI, fmtCount: String,
     ajaxGet(path, args, done) {
         assert.equal(path, '/api/mihomo/dashboard/proxies');
@@ -3562,6 +3591,7 @@ console.log('Proxy latency summary: deduplication, unknown values, failed reads,
 // Hide is only a projection of the existing full snapshot and exact display names.
 {
     const hiddenDoc = {activeElement: null, createElement(tag) { return new DomNode(this, tag); }};
+    hiddenDoc.createElementNS = (_, tag) => hiddenDoc.createElement(tag);
     const hiddenBox = hiddenDoc.createElement('div');
     const exactHiddenName = 'Alpha &gt; <visible> 中文"';
     const fixtureNode = (name, selected = false, delay = 20) =>
@@ -3589,6 +3619,7 @@ console.log('Proxy latency summary: deduplication, unknown values, failed reads,
     };
     let hiddenProbes, hiddenNetwork = 0;
     const hiddenVM = vm.createContext({
+        proxyNotes: null, selecting: false,
         $: selector => {
             if (selector === '#proxy-groups') {
                 return {0: hiddenBox, on: (event, target, handler) => { assert.equal(event, 'click'); hideHandlers.set(target, handler); },
@@ -3667,6 +3698,7 @@ function probeControl(selector) {
     if (typeof selector !== 'string') { return selector; }
     if (!probeControls.has(selector)) {
         probeControls.set(selector, {disabled: true, label: '',
+            empty() { this.label = ''; return this; },
             prop(key, value) { this[key] = value; return this; },
             text(value) { this.label = value; return this; },
             on(event, handler) { assert.equal(event, 'click'); this.click = handler; return this; }});
@@ -3674,6 +3706,8 @@ function probeControl(selector) {
     return probeControls.get(selector);
 }
 const probeContext = vm.createContext({
+    selecting: false, snapshotBusy: false, autoSwitchGeneration: 0, $autoSwitch: {prop: () => false},
+    updateTestAll() {}, cancelAutoSwitch() {},
     $: probeControl, MihomoUI: UI,
     ajaxCall: (url, data, done) => {
         assert.equal(url, '/api/mihomo/dashboard/test_delay');
@@ -3681,7 +3715,7 @@ const probeContext = vm.createContext({
     },
     groupsPoller: {refresh() { probeRefreshes++; }}
 });
-const probeScript = indexView.match(/        function testNodes\(names\) \{[\s\S]*?(?=        \$\('#proxy-groups'\)\.on\('click', '\.cmd-test',)/)[0]
+const probeScript = indexView.match(/        function testNodes\(names(?:,[^)]*)?\) \{[\s\S]*?(?=        \$\('#proxy-groups'\)\.on\('click', '\.cmd-test',)/)[0]
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
 vm.runInContext('let testing = false; let latencyBatch = null;\n' + probeScript, probeContext);
 const stopProbes = probeControl('#stop-proxy-tests');
@@ -3734,10 +3768,10 @@ console.log('Latency test stopping: queued work, active drain, counts, failures,
 // Rows outside the current page/search never enter the DOM selection.
 const connectionView = fs.readFileSync(require('node:path').join(__dirname,
     '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt'), 'utf8');
-const connectionScript = connectionView.slice(connectionView.indexOf('        let closingVisible'),
+const visibleConnectionScript = connectionView.slice(connectionView.indexOf('        let closingVisible'),
     connectionView.indexOf('        gTrafficChart ='))
     .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
-assert(connectionScript.includes('close-visible-connections'), 'The visible-close feature must be present');
+assert(visibleConnectionScript.includes('close-visible-connections'), 'The visible-close feature must be present');
 assert.match(connectionView, /id="close-visible-connections"[^>]* disabled>/, 'Disabled before the first load');
 const connectionControls = new Map(), closeRequests = [], confirmations = [];
 let pageButtons = [], reloads = 0, overviewRefreshes = 0, failures = 0, gridOptions;
@@ -3746,6 +3780,7 @@ class ConnectionControl {
     on(event, handler) { this.handlers[event] = handler; return this; }
     off(event) { delete this.handlers[event]; return this; }
     click(handler) { return this.on('click', handler); }
+    change(handler) { return this.on('change', handler); }
     prop(key, value) { this[key] = value; return this; }
     attr(key) { assert.equal(key, 'data-id'); return this.id; }
     text(value) { this.label = value; return this; }
@@ -3753,6 +3788,7 @@ class ConnectionControl {
     tooltip() { return this; }
     UIBootgrid(options) { gridOptions = options; return this; }
     bootgrid(action) {
+        if (action === 'getCurrentRows') { return pageButtons; }
         assert.equal(action, 'reload'); reloads++;
         this.handlers['load.rs.jquery.bootgrid']();
         return this;
@@ -3774,20 +3810,21 @@ function connectionControl(selector) {
     if (!connectionControls.has(selector)) { connectionControls.set(selector, new ConnectionControl()); }
     return connectionControls.get(selector);
 }
-vm.runInNewContext(connectionScript, {
+vm.runInNewContext(visibleConnectionScript, {
+    connectionsReady: false, fmtCount: String, connectionAddressCell() {},
     $: connectionControl, MihomoUI: UI, fmtBytes: UI.formatBytes,
     BootstrapDialog: {TYPE_WARNING: 'warning', confirm: options => confirmations.push(options)},
     ajaxCall: (url, data, done) => closeRequests.push({url, data, done}),
     overviewPoller: {refresh: () => overviewRefreshes++}, actionFailed: () => failures++
 });
-const connectionGrid = connectionControl('#grid-connections');
+const connectionGridFixture6 = connectionControl('#grid-connections');
 const visibleClose = connectionControl('#close-visible-connections');
 const allClose = connectionControl('#close-all-connections');
 function loadConnectionPage(ids) {
-    connectionGrid.handlers['load.rs.jquery.bootgrid']();
+    connectionGridFixture6.handlers['load.rs.jquery.bootgrid']();
     assert.equal(visibleClose.disabled, true);
     pageButtons = ids.map(id => new ConnectionControl(id));
-    connectionGrid.handlers['loaded.rs.jquery.bootgrid']();
+    connectionGridFixture6.handlers['loaded.rs.jquery.bootgrid']();
 }
 const clickVisible = () => visibleClose.handlers.click();
 clickVisible();
@@ -3853,9 +3890,10 @@ console.log('Close visible: page snapshot, confirmation/cancel, empty IDs, dedup
 const translateScript = script => script.replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g,
     (_, label) => JSON.stringify(label));
 const allClickScript = indexView.match(/        \$\('#test-all-groups'\)\.on\('click',[\s\S]*?\n        \}\);/)[0];
-const testNodesScript = indexView.match(/        function testNodes\(names\) \{[\s\S]*?\n        \}/)[0];
+const testNodesScript = indexView.match(/        function testNodes\(names(?:,[^)]*)?\) \{[\s\S]*?\n        \}/)[0];
 const loadGroupsScript = indexView.match(/        function loadGroups\(done\) \{[\s\S]*?\n        \}/)[0];
 const probes = [], groupReads = [];
+Object.assign(groupContext, {$autoSwitch: {prop: () => false}, autoSwitchGeneration: 0, autoTestEnabled: false});
 let batchRefreshes = 0;
 groupContext.ajaxCall = (url, params, done) => {
     assert.equal(url, '/api/mihomo/dashboard/test_delay');
@@ -3876,6 +3914,7 @@ for (const response of [{ready: false}, {ready: true, groups: []},
     testAllHandler();
     assert.equal(probes.length, 0);
 }
+orderBy('config');
 const batchNames = [...names, '__proto__', 'literal &gt;'];
 const batchResponse = {ready: true, groups: [
     {name: foldNames[1], members: batchNames.map(name => ({name: encode(name), selected: true}))},
@@ -3888,7 +3927,7 @@ assert.equal(probes.length, 0, 'Loading groups never starts a batch automaticall
 assert.equal(groupList(foldNames[1]).getAttribute('hidden'), '', 'Collapsed groups participate');
 testAllHandler();
 assert.equal(probes.length, 3, 'At most three probes start concurrently');
-assert.equal(testProgress, 'Latency tests: 0/7 · Failed: 0');
+assert.equal(testProgress, `Latency tests: 0/${batchNames.length} · Failed: 0`);
 assert.equal(testAllDisabled, true);
 assert.equal(testsDisabled, true);
 testAllHandler();
@@ -3907,7 +3946,7 @@ probes[0].done({status: 'error'}, 'success');
 probes[2].done({status: 'ok'}, 'success');
 for (let i = 3; i < batchNames.length; i++) { probes[i].done({status: 'ok'}, 'success'); }
 assert.deepEqual(probes.map(probe => probe.name), batchNames, 'Exact decoded names are deduplicated across cards');
-assert.equal(testProgress, 'Latency tests: 7/7 · Failed: 2');
+assert.equal(testProgress, `Latency tests: ${batchNames.length}/${batchNames.length} · Failed: 2`);
 assert.equal(batchRefreshes, 1, 'Refresh results once after all probes settle');
 assert.equal(testAllDisabled, false);
 assert.equal(testsDisabled, false);
@@ -3916,14 +3955,14 @@ vm.runInContext('loadGroups(function () {});', groupContext);
 groupReads.pop()(null, 'error');
 assert.equal(testAllDisabled, true, 'Failed reads disable batch probes of stale cards');
 testAllHandler();
-assert.equal(probes.length, 7);
+assert.equal(probes.length, batchNames.length);
 vm.runInContext('loadGroups(function () {});', groupContext);
 groupReads.pop()(batchResponse, 'success');
 assert.equal(testAllDisabled, false, 'An unchanged successful recovery re-enables the action');
 testAllHandler();
-assert.equal(probes.length, 10, 'Completed batches can be retried');
-for (let i = 7; i < 14; i++) { probes[i].done({status: 'ok'}, 'success'); }
-assert.equal(testProgress, 'Latency tests: 7/7 · Failed: 0', 'Retry resets aggregate progress');
+assert.equal(probes.length, batchNames.length + 3, 'Completed batches can be retried');
+for (let i = batchNames.length; i < batchNames.length * 2; i++) { probes[i].done({status: 'ok'}, 'success'); }
+assert.equal(testProgress, `Latency tests: ${batchNames.length}/${batchNames.length} · Failed: 0`, 'Retry resets aggregate progress');
 assert.equal(batchRefreshes, 2);
 console.log('Test all groups: manual-only, empty/unavailable states, collapsed/shared nodes, exact names, bounded concurrency, overlap prevention, progress, failures and recovery passed');
 

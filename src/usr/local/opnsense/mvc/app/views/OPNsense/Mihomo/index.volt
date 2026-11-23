@@ -559,7 +559,6 @@
         $autoSwitch.on('change', cancelAutoSwitch);
         document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAutoSwitch(); } });
         window.addEventListener('pagehide', cancelAutoSwitch);
-        let selecting = false;
         // Keep the editor outside the polled group DOM so drafts survive refreshes.
         let noteName = null, noteFocusKey = null;
         function closeNoteEditor() {

@@ -34,6 +34,17 @@ namespace OPNsense\Core {
     }
 }
 namespace OPNsense\Mihomo {
+    class NetworkConfig {
+        public string $version = 'fixture-revision';
+        public function __construct(?string $expected = null) {
+            if ($expected !== null && $expected !== $this->version) {
+                throw new \RuntimeException('Unexpected fixture revision');
+            }
+        }
+        public function save(): string { return $this->version; }
+        public function close(): void {}
+        public function advanceBackup(?string $backup, string $version): void {}
+    }
     class Config {
         public static function interfaceSubnets() { return ['lan' => '192.0.2.0/24']; }
         public static function createStagingFile($content) {
@@ -70,8 +81,12 @@ namespace {
         if (!$condition) { throw new \RuntimeException($label); }
     }
     $controller = new \OPNsense\Mihomo\Api\RoutingController();
-    $controller->request = new class { public function isPost() { return true; } };
-    $ok = ['status' => 'ok', 'messages' => []];
+    $controller->request = new class {
+        public function isPost() { return true; }
+        public function getPost($name, $filters, $default) { return $default; }
+        public function getJsonRawBody() { return ['version' => 'fixture-revision']; }
+    };
+    $ok = ['status' => 'ok', 'messages' => [], 'version' => 'fixture-revision'];
     $failed = ['status' => 'failed', 'message' => 'Injected PF/reload failure'];
     foreach ([$ok, $failed, new \RuntimeException('Injected backend failure')] as $cleanup) {
         \OPNsense\Core\Backend::$results = [$ok, $failed, $cleanup];

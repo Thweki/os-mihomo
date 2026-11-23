@@ -359,7 +359,7 @@ namespace {
             $beforeCalls = \OPNsense\Mihomo\ControllerHttpFixture::$requestCount;
             $data = $overview->overviewAction();
             expect($data['runtime']['clients'] === $clientSummary, 'Both overview modes expose the active snapshot summary, not lifetime totals');
-            expect(\OPNsense\Mihomo\ControllerHttpFixture::$requestCount - $beforeCalls === ($metadata === '0' ? 1 : 3), 'Client summary adds no controller requests');
+            expect(\OPNsense\Mihomo\ControllerHttpFixture::$requestCount - $beforeCalls === ($metadata === '0' ? 1 : 4), 'Client summary adds no controller requests');
         }
         \OPNsense\Mihomo\ControllerHttpFixture::$body = json_encode(['connections' => []]);
         expect($overview->overviewAction()['runtime']['clients'] === ['rows' => [], 'total' => 0], 'Closed connections disappear rather than accumulate');
