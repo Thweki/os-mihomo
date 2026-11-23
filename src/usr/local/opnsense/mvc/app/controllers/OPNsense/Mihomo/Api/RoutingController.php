@@ -432,8 +432,7 @@ class RoutingController extends ApiMutableModelControllerBase
         try {
             $r3 = $this->callNetScript($payload + ['verify_only' => true]);
         } catch (\Throwable $e) {
-            $result['message'] = $e->getMessage();
-            return $result;
+            $r3 = ['status' => 'failed', 'message' => $e->getMessage()];
         }
         $messages = array_merge($messages, $r3['messages'] ?? []);
 
@@ -450,14 +449,21 @@ class RoutingController extends ApiMutableModelControllerBase
         try {
             $recovery = $this->syncFloatingRules([], $payload['version']);
             $messages = array_merge($messages, $recovery['messages']);
+            $cleanup = $this->callNetScript([
+                'interfaces' => [], 'verify_only' => true, 'version' => $recovery['version'],
+            ]);
+            $messages = array_merge($messages, $cleanup['messages'] ?? []);
         } catch (\Throwable $e) {
-            /* 撤销失败也只能如实报告 */
+            $cleanup = ['status' => 'failed', 'message' => $e->getMessage()];
         }
         return [
             'status' => 'failed',
             'messages' => $messages,
+            'rollback' => $cleanup,
             'message' => trim((string)($r3['message'] ?? '')) . "\n"
-                . gettext('The firewall rules written by this attempt have been removed, so nothing is bound.'),
+                . (($cleanup['status'] ?? '') === 'ok'
+                    ? gettext('Firewall rules were removed and loaded PF bindings were verified as empty.')
+                    : gettext('Firewall cleanup was not confirmed: ') . ($cleanup['message'] ?? gettext('(no output)'))),
         ];
     }
 
