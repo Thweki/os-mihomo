@@ -76,6 +76,8 @@ In **Overview → Proxy Groups**, choose **Export selections (JSON)** to read al
 
 In **Active Connections**, use the **Details** button on a row to inspect its destination IP/port, matched rule and rule value, and proxy chain. The dialog shows a snapshot from that row; refresh the connection list and reopen details for newer data. Missing fields appear as `—`.
 
+**Policy Routing → Runtime rules** searches the core's loaded top-level rules by type, rule value (such as a domain or rule-set name), or proxy target. Search is a case-insensitive literal substring across the entire snapshot; combine it with the rule-type selector to narrow results. Results retain their original positions and show 50 rows per page. Clear filters restores the full list. The snapshot loads on first opening the tab; use Refresh after changing the running configuration. A failed refresh retains the previous snapshot with a warning. This read-only feature needs the existing Mihomo view privilege and no feature flag. It does not simulate routing, expand rule-set contents, or read unapplied YAML changes.
+
 ![Mihomo overview with live metrics and traffic history](docs/assets/overview.png)
 
 These screenshots show the actual interface with sensitive information blurred by a local script. Colors inherit the system theme; pictured configuration values illustrate the interface only.
