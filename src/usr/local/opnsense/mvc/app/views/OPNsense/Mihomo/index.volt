@@ -270,8 +270,13 @@
         let proxyQuery = '';
         const hiddenProxyNames = new Set(); // Page visit only; never persisted.
         let showHiddenProxies = false;
+        function updateTestAll() {
+            $('#test-all-groups').prop('disabled', testing || !latestGroups || !latestGroups.ready
+                || !(latestGroups.groups || []).some(group => (group.members || []).length > 0));
+        }
         function renderGroups(data) {
             latestGroups = data;
+            updateTestAll();
             const $box = $('#proxy-groups');
             if (!data['ready']) {
                 renderedGroups = null;
@@ -563,6 +568,7 @@
             const cancelled = () => generation !== autoSwitchGeneration || document.hidden || !$autoSwitch.prop('checked');
             $('#proxy-autoswitch-state').empty();
             testing = true;
+            updateTestAll();
             $('#proxy-groups .cmd-test, #proxy-groups .cmd-test-group').prop('disabled', true);
             $('#stop-proxy-tests').prop('disabled', false);
             const progress = function (state) {
@@ -584,6 +590,7 @@
                 if (automatic && state.completed < names.length) {
                     $('#proxy-test-state').append(document.createTextNode(' · ' + {{ lang._('Automatic tests stopped; reload to run again.') | json_encode }}));
                 }
+                updateTestAll();
                 $('#proxy-groups .cmd-test, #proxy-groups .cmd-test-group').prop('disabled', false);
                 groupsPoller.refresh();
             };
@@ -634,6 +641,14 @@
             const groupName = $(this).attr('data-group');
             testNodes(MihomoUI.fullProxyGroupTestNames(groups, groupName, favorites, nodeOrder), groupName);
         });
+        $('#test-all-groups').on('click', function () {
+            if (!latestGroups || !latestGroups.ready) { return; }
+            // Snapshot the displayed cards, including collapsed member lists.
+            // Shared members need only one probe, regardless of group or order.
+            const names = [];
+            $('#proxy-groups .cmd-test').each(function () { names.push($(this).attr('data-name')); });
+            testNodes(Array.from(new Set(names)));
+        });
         function changeSelection(action, params) {
             if (selecting || snapshotBusy) { return; }
             cancelAutoSwitch();
@@ -669,7 +684,11 @@
                 const $summary = $('#proxy-health-summary');
                 if ($summary.text() !== note) { $summary.text(note); }
                 if (data && status === 'success') { renderGroups(data); }
-                if (!ok) { $('#proxy-test-state').text({{ lang._('Read failed. The last result is retained.') | json_encode }}); }
+                if (!ok) {
+                    latestGroups = null;
+                    updateTestAll();
+                    $('#proxy-test-state').text({{ lang._('Read failed. The last result is retained.') | json_encode }});
+                }
                 done(!!ok);
                 if (ok && autoTestEnabled && !autoTestAttempted && !testing && !document.hidden && !autoTestCancelled) {
                     const names = MihomoUI.automaticTestNames(data.groups || []);
@@ -1196,6 +1215,9 @@
             <div class="checkbox" style="padding:0 12px;">
                 <label><input type="checkbox" id="auto-test-latency" aria-describedby="auto-test-help"> {{ lang._('Automatically test latency on overview load (experimental)') }}</label>
                 <p id="auto-test-help" class="help-block">{{ lang._('Off by default. Remembered for this tab. Tests each proxy once per visit, up to three at a time. Sends probe traffic; disabling or hiding the page stops queued tests. In-flight tests finish.') }}</p>
+                <button type="button" id="test-all-groups" class="btn btn-xs btn-default" disabled title="{{ lang._('Test all nodes in every displayed group, including collapsed groups') }}">
+                    <i class="fa fa-bolt" aria-hidden="true"></i> {{ lang._('Test all groups') }}
+                </button>
             </div>
             <p id="proxy-test-state" class="text-muted" role="status" style="padding:0 12px;"></p>
             <p id="proxy-copy-state" class="text-muted" role="status" style="padding:0 12px;"></p>
