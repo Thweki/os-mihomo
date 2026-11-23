@@ -7,6 +7,8 @@
     }
     .mihomo-section-head { justify-content: space-between; padding: 12px 14px; }
     .mihomo-section-head h3, .mihomo-section-head h4 { margin: 0; }
+    .mihomo-section-head h3 { font-size: 1.5em; font-weight: 600; }
+    .mihomo-section-head h4 { font-size: 1.2em; font-weight: 600; }
     .mihomo-section-head .mihomo-health { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
     .mihomo-health > div { display: grid; }
     .mihomo-health dt { font-size: 0.9em; font-weight: normal; }
@@ -18,6 +20,7 @@
     .mihomo-proxy-panel .mihomo-controls > .form-control { width: auto; max-width: 100%; }
     .mihomo-proxy-panel .checkbox { margin: 0; }
     .mihomo-proxy-panel #proxy-groups { padding: 12px 0; }
+    .mihomo-proxy-panel #proxy-groups > .row { margin-inline: 0; }
     #stop-proxy-tests:disabled { display: none; }
     .mihomo-disclosure { cursor: pointer; }
     .mihomo-disclosure .fa-chevron-right { font-size: 0.8em; }
