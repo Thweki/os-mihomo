@@ -298,6 +298,9 @@ class Controller
                 // Only expose validated, bare copy values. Keep display/search fields unchanged.
                 'sourceIP' => self::bareConnectionIp($meta['sourceIP'] ?? null),
                 'destinationIP' => self::bareConnectionIp($meta['destinationIP'] ?? null),
+                'sniffHost' => (string)($meta['sniffHost'] ?? ''),
+                'process' => (string)($meta['process'] ?? ''),
+                'processPath' => (string)($meta['processPath'] ?? ''),
                 'source' => (string)($meta['sourceIP'] ?? '') . (isset($meta['sourcePort']) ? ':' . $meta['sourcePort'] : ''),
                 'destination' => (string)($meta['destinationIP'] ?? '') . (isset($meta['destinationPort']) ? ':' . $meta['destinationPort'] : ''),
                 'network' => strtoupper((string)($meta['network'] ?? '')),
