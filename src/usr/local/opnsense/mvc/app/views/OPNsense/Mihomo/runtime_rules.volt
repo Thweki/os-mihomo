@@ -1,4 +1,5 @@
 {# Read-only rule snapshot. Search all rows before paging; no background polling. #}
+{% set lang = mihomoLang %}
 <script>
     $(document).ready(function () {
         const pageSize = 50;
