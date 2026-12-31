@@ -539,6 +539,8 @@ class DomNode {
 }
 const doc = {activeElement: null, createElement(tag) { return new DomNode(this, tag); },
     createElementNS(namespace, tag) { assert.equal(namespace, 'http://www.w3.org/2000/svg'); return this.createElement(tag); }};
+const idleBreakdown = () => new UI.ConnectionBreakdown(doc.createElement('select'), doc.createElement('section'), {},
+    () => assert.fail('The default grid must not start a separate grouping request'));
 const groupBox = doc.createElement('div');
 const names = ['name" data-unexpected="value', "single' quote", '<tag>&value', '001', '中文\\name', 'literal &gt; 😀\nnext\tline'];
 const encode = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -864,6 +866,74 @@ console.log('Recent settings applies: bounded history, captured labels, outcomes
 const indexView = fs.readFileSync(require('node:path').join(__dirname,
     '../src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt'), 'utf8');
 
+// Exercise the real translated initializer and group controls independently of
+// Bootgrid. The collector sends only the group ID, never visible label text.
+{
+    const choose = doc.createElement('select'), panel = doc.createElement('section');
+    const controls = {'connection-group': choose, 'connection-breakdown': panel};
+    let reloads = 0;
+    const script = indexView.match(/        const connectionBreakdown = new MihomoUI\.ConnectionBreakdown\([\s\S]*?(?=        function fmtRate)/)[0]
+        .replace(/\{\{ lang\._\('([^']*)'\) \| json_encode \}\}/g, (_, label) => JSON.stringify(label));
+    const group = vm.runInNewContext(script + '\nconnectionBreakdown', {
+        document: {getElementById(id) { return controls[id]; }}, MihomoUI: UI,
+        $: selector => {
+            assert.equal(selector, '#grid-connections');
+            return {bootgrid(action) { assert.equal(action, 'reload'); reloads++; }};
+        }
+    });
+    const key = 'a'.repeat(64), other = 'b'.repeat(64);
+    const response = {ready: true, rows: [], breakdown: {
+        field: 'process', selected: '', count: 5, download: 80, upload: 20, total: 3, rows: [
+            {key, name: '浏览器 &lt;tag&gt; &amp; 文件', count: 2, download: 43, upload: 7},
+            {key: other, name: '', count: 2, download: 7, upload: 3}
+        ]
+    }};
+    group.begin();
+    assert.equal(panel.hidden, true);
+    assert.deepEqual(group.request({current: 4}), {current: 4});
+    choose.value = 'process'; choose.onchange(); group.begin();
+    assert.equal(reloads, 1);
+    assert.equal(panel.hidden, false);
+    assert.deepEqual(group.request({current: 4, rowCount: 10, searchPhrase: 'abc'}),
+        {current: 1, connectionGroup: 'process', rowCount: 10, searchPhrase: 'abc'});
+    assert.equal(group.request({current: 2}).current, 2, 'Subsequent pages are preserved');
+    assert(group.accept(response));
+    let groups = panel.querySelectorAll('button[data-group]');
+    assert.equal(groups.length, 2);
+    assert.equal(groups[0].getAttribute('title'), '浏览器 <tag> & 文件');
+    assert.equal(groups[1].getAttribute('title'), 'Not reported');
+    assert.match(groups[0].getAttribute('aria-label'), /Download .*Upload /);
+    assert.equal(groups[0].children[1].children[0].getAttribute('style'), 'width:50.00%',
+        'Share uses all snapshot bytes including groups outside the top rows');
+    groups[0].onclick();
+    const req = group.request({current: 7});
+    assert.deepEqual(req, {current: 1, connectionGroup: 'process', connectionGroupKey: key});
+    assert.equal(reloads, 2);
+    group.begin();
+    assert.equal(panel.querySelectorAll('button[data-group]').length, 0);
+    assert.equal(group.accept(response), false, 'Late unfiltered snapshot is rejected');
+    response.breakdown.selected = key;
+    assert(group.accept(response));
+    groups = panel.querySelectorAll('button[data-group]');
+    assert.equal(groups[0].getAttribute('aria-pressed'), 'true');
+    response.breakdown.rows = [];
+    assert(group.accept(response));
+    assert(panel.children[0].children[0].textContent.includes('no active connections'));
+    assert.equal(group.key, key, 'A disappeared group remains selected until the user clears the filter');
+    assert.equal(group.accept({ready:false}), false);
+    assert.equal(panel.children[0].textContent, 'Unavailable');
+    panel.children[1].onclick();
+    assert.equal(group.key, '');
+    assert.equal(doc.activeElement, choose);
+    assert.equal(reloads, 3);
+    choose.value = ''; choose.onchange(); group.begin();
+    assert.deepEqual(group.request(req), {current: 1}, 'Clearing the dimension removes both request fields');
+    assert.equal(group.accept(response), false);
+    assert.equal(panel.hidden, true);
+    assert(group.accept({ready:true, rows:[]}));
+}
+console.log('Connection breakdown: grouping, bounded shares, literal labels, exact filters, stale responses and reset passed');
+
 // Run the real connection formatter, click binding and dialog with a strict DOM.
 // No request helpers are provided: inspecting a row must remain read-only/offline.
 const detailsScript = indexView.slice(indexView.indexOf('        function showConnectionDetails(row)'),
@@ -874,6 +944,7 @@ assert.match(indexView, /data-column-id="details"[^>]*data-formatter="detailsfor
 let detailsGrid, gridLoaded, detailClick, detailsButton;
 const dialogs = [];
 const connectionContext = {
+    connectionBreakdown: idleBreakdown(),
     document: doc,
     connectionAddressCell() {},
     MihomoUI: {...UI, element(...args) {
@@ -952,6 +1023,7 @@ const processDoc = {createElement(tag) {
     return node;
 }};
 vm.runInNewContext(scopeConnectionScript, {
+    connectionBreakdown: idleBreakdown(),
     connectionAddressCell() {},
     $: selector => {
         if (selector === '#grid-connections') { return scopeConnectionGrid; }
@@ -3223,6 +3295,7 @@ const connectionGrid = {
     bootgrid(action) { assert.equal(action, 'getCurrentRows'); return currentConnectionRows; }
 };
 vm.runInNewContext(countFunction + connectionScript, {
+    connectionBreakdown: idleBreakdown(),
     connectionAddressCell() {}, // The formatter itself is exercised separately below.
     $: selector => {
         if (selector === '#grid-connections') { return connectionGrid; }
@@ -3810,7 +3883,9 @@ function connectionControl(selector) {
     if (!connectionControls.has(selector)) { connectionControls.set(selector, new ConnectionControl()); }
     return connectionControls.get(selector);
 }
+const visibleBreakdown = idleBreakdown();
 vm.runInNewContext(visibleConnectionScript, {
+    connectionBreakdown: visibleBreakdown,
     connectionsReady: false, fmtCount: String, connectionAddressCell() {},
     $: connectionControl, MihomoUI: UI, fmtBytes: UI.formatBytes,
     BootstrapDialog: {TYPE_WARNING: 'warning', confirm: options => confirmations.push(options)},
@@ -3827,6 +3902,13 @@ function loadConnectionPage(ids) {
     connectionGridFixture6.handlers['loaded.rs.jquery.bootgrid']();
 }
 const clickVisible = () => visibleClose.handlers.click();
+visibleBreakdown.key = 'a'.repeat(64);
+loadConnectionPage(['one']);
+assert.equal(allClose.disabled, true, 'A group filter must not imply that Close all is group-scoped');
+allClose.handlers.click();
+assert.equal(closeRequests.length, 0);
+visibleBreakdown.key = '';
+connectionGridFixture6.handlers['load.rs.jquery.bootgrid']();
 clickVisible();
 assert.equal(confirmations.length, 0, 'No action before loading');
 loadConnectionPage([]); clickVisible();

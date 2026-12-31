@@ -23,6 +23,22 @@
             return MihomoUI.formatBytes(bytes);
         }
 
+        const connectionBreakdown = new MihomoUI.ConnectionBreakdown(
+            document.getElementById('connection-group'), document.getElementById('connection-breakdown'), {
+                loading: {{ lang._('Loading active connection groups…') | json_encode }},
+                unavailable: {{ lang._('Unavailable') | json_encode }},
+                unknown: {{ lang._('Not reported') | json_encode }},
+                connections: {{ lang._('Active Connections') | json_encode }},
+                download: {{ lang._('Download') | json_encode }},
+                upload: {{ lang._('Upload') | json_encode }},
+                groups: {{ lang._('Groups shown') | json_encode }},
+                reset: {{ lang._('Clear group filter') | json_encode }},
+                filter: {{ lang._('Filtered group') | json_encode }},
+                gone: {{ lang._('This group has no active connections in the current snapshot.') | json_encode }},
+                empty: {{ lang._('No active connections.') | json_encode }},
+                help: {{ lang._('Shares use downloaded plus uploaded bytes for all active connections in this snapshot. The top eight groups and any selected group are shown. Select a group to filter the table. Table search and paging do not change the totals.') | json_encode }}
+            }, function () { $('#grid-connections').bootgrid('reload'); });
+
         function fmtRate(bytesPerSecond) {
             return fmtBytes(bytesPerSecond) + '/s';
         }
@@ -874,9 +890,11 @@
         function updateConnectionActions() {
             $('#close-visible-connections').prop('disabled', closingVisible || connectionsLoading || !visibleConnectionIds().length);
             $('#close-all-connections, #grid-connections .cmd-close-connection').prop('disabled', closingVisible);
+            if (connectionBreakdown.key) { $('#close-all-connections').prop('disabled', true); }
         }
         $("#grid-connections").on('load.rs.jquery.bootgrid', function () {
             connectionsReady = false;
+            connectionBreakdown.begin();
             $('#connection-visible-count').text('—');
             connectionsLoading = true;
             updateConnectionActions();
@@ -886,12 +904,13 @@
                 'rowSelect': false,
                 'multiSelect': false,
                 'responseHandler': function (response) {
-                    connectionsReady = !!(response && response.ready === true && Array.isArray(response.rows));
-                    return response;
+                    const current = connectionBreakdown.accept(response);
+                    connectionsReady = current && !!(response && response.ready === true && Array.isArray(response.rows));
+                    return current ? response : {ready: false, rows: [], total: 0, current: 1};
                 },
                 'requestHandler': function (request) {
                     request.connectionScope = $('#connection-search-scope').val();
-                    return request;
+                    return connectionBreakdown.request(request);
                 },
                 'formatters': {
                     'addressformatter': connectionAddressCell,
@@ -953,7 +972,7 @@
         });
 
         function closeConnections(id) {
-            if (closingVisible) { return; }
+            if (closingVisible || (id === '' && connectionBreakdown.key)) { return; }
             ajaxCall('/api/mihomo/dashboard/close_connection', {id: id}, function (data, status) {
                 if (status === 'success' && data && data.status === 'ok') {
                     $('#dashboard-action-state').empty();
@@ -1095,6 +1114,23 @@
         });
     });
 </script>
+
+<style id="mihomo-breakdown-style">
+    #connection-breakdown { margin: 10px 0 18px; }
+    #connection-breakdown[hidden] { display: none; }
+    #connection-breakdown .breakdown-summary { display: inline-flex; gap: 6px 18px; flex-wrap: wrap; margin: 5px 12px 6px 0; overflow-wrap: anywhere; }
+    #connection-breakdown .breakdown-groups { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 6px; }
+    #connection-breakdown .breakdown-group { display: grid; text-align: left; min-width: 0; padding: 10px 12px; white-space: normal; }
+    #connection-breakdown .breakdown-group[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+    #connection-breakdown .breakdown-group:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    #connection-breakdown .breakdown-name, #connection-breakdown .breakdown-metrics { min-width: 0; display: flex; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; }
+    #connection-breakdown .breakdown-name strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #connection-breakdown .breakdown-bar { display: block; height: 5px; background: rgba(127,127,127,.2); margin: 8px 0; border-radius: 3px; overflow: hidden; }
+    #connection-breakdown .breakdown-bar > span { display: block; height: 100%; background-color: #27857f; }
+    #connection-breakdown .breakdown-metrics { font-size: 12px; flex-wrap: wrap; }
+    #connection-group-label { margin-left: 12px; }
+    @media (max-width: 767px) { #connection-group-label { display: block; margin: 10px 0 4px; } }
+</style>
 
 <style id="mihomo-compact-style">
     /* Only the opt-in layout overrides the existing inline dimensions. */
@@ -1348,8 +1384,18 @@
                         <option value="host">{{ lang._('Host') }}</option>
                         <option value="process">{{ lang._('Process') }}</option>
                     </select>
+                    <label id="connection-group-label" for="connection-group">{{ lang._('Group active connections by') }}</label>
+                    <select class="form-control" id="connection-group" aria-controls="connection-breakdown">
+                        <option value="">{{ lang._('No grouping') }}</option>
+                        <option value="outbound">{{ lang._('Outbound group') }}</option>
+                        <option value="rule">{{ lang._('Rule') }}</option>
+                        <option value="sourceIP">{{ lang._('Source IP') }}</option>
+                        <option value="process">{{ lang._('Process') }}</option>
+                        <option value="network">{{ lang._('Network') }}</option>
+                    </select>
                 </div>
-                <p id="connection-search-help" class="help-block">{{ lang._('Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection.') }}</p>
+                <p id="connection-search-help" class="help-block">{{ lang._('Address searches both endpoints and ports. Host includes sniffed names. Process matches a reported name or path. Close all ignores table search and is disabled while filtering by group.') }}</p>
+                <section id="connection-breakdown" aria-labelledby="connection-group-label" hidden></section>
                 <div id="close-visible-state" class="text-muted" role="status" aria-live="polite"></div>
                 <div class="table-responsive">
                 <table id="grid-connections" class="table table-condensed table-hover table-striped table-responsive" data-editDialog="">

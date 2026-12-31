@@ -430,8 +430,60 @@ namespace {
                 'Search does not turn global counters into filtered totals');
             expect($page['ready'] === true && $page['error'] === '', 'Successful search retains readiness');
         }
+        expect(!array_key_exists('breakdown', $page), 'Default requests retain the original ungrouped response');
+        $search->request = new ConnectionSearchRequest(['connectionGroup' => 'process', 'connectionScope' => 'host']);
+        $page = $search->connectionsAction();
+        $summary = $page['breakdown'];
+        expect($summary['field'] === 'process' && $summary['count'] === 3 && $summary['total'] === 2,
+            'Breakdown is taken before framework paging and search');
+        expect($summary['rows'][0]['name'] === '' && $summary['rows'][0]['count'] === 2,
+            'Unknown processes form their own group without exposing private paths');
+        expect($summary['rows'][1]['name'] === 'Browser <&>' && !str_contains(json_encode($summary), '/opt'),
+            'Raw labels survive HTML characters and the summary excludes full paths');
+        $key = $summary['rows'][1]['key'];
+        $search->request = new ConnectionSearchRequest(['connectionGroup' => 'process', 'connectionGroupKey' => $key,
+            'connectionScope' => 'host']);
+        $exact = $search->connectionsAction();
+        expect(array_column($search->searchInput[0], 'id') === ['first'] && $search->searchInput[1] === ['host', 'sniffHost'],
+            'Exact group filter is applied before host search, sorting and paging');
+        expect($exact['breakdown']['rows'] === $summary['rows'] && $exact['downloadTotal'] === 1234,
+            'Drilling down preserves snapshot metrics and separate runtime totals');
+        $search->request = new ConnectionSearchRequest(['connectionGroup' => 'network', 'connectionGroupKey' => $key]);
+        $page = $search->connectionsAction();
+        expect($search->searchInput[0] === [] && $page['breakdown']['selected'] === $key,
+            'A stale or other-field selection never widens to the full connection table');
+        foreach ([['connectionGroup' => 'processPath'], ['connectionGroup' => ['rule']],
+            ['connectionGroupKey' => $key], ['connectionGroup' => 'rule', 'connectionGroupKey' => ['x']],
+            ['connectionGroup' => 'process', 'connectionGroupKey' => 'bad']] as $bad) {
+            $search->request = new ConnectionSearchRequest($bad);
+            $badPage = $search->connectionsAction();
+            expect($search->searchInput[0] === [] && !$badPage['ready'] && $badPage['breakdown'] === null,
+                'Malformed group requests cannot expose arbitrary fields or return unfiltered rows');
+        }
+        $groupRows = [
+            ['id' => 'a', 'sourceIP' => '2001:db8::2', 'download' => 9, 'upload' => 4, 'outbound' => '01'],
+            ['id' => 'b', 'sourceIP' => '2001:0DB8:0:0:0:0:0:2', 'download' => 2, 'upload' => -3, 'outbound' => '1'],
+            ['id' => 'c', 'sourceIP' => 'invalid', 'download' => -100, 'upload' => 12, 'outbound' => '01'],
+        ];
+        $sourceView = \OPNsense\Mihomo\Controller::connectionBreakdown($groupRows, 'sourceIP', '');
+        expect($sourceView['summary']['download'] === 11 && $sourceView['summary']['upload'] === 16 &&
+            $sourceView['summary']['rows'][0]['name'] === '2001:db8::2' && $sourceView['summary']['rows'][0]['count'] === 2,
+            'Canonical IPv6, nonnegative byte counters, separate directions and combined-byte ordering');
+        $unknown = \OPNsense\Mihomo\Controller::connectionBreakdown($groupRows, 'sourceIP', $sourceView['summary']['rows'][1]['key']);
+        expect(array_column($unknown['rows'], 'id') === ['c'], 'Unreported addresses can be selected explicitly');
+        $byOutbound = \OPNsense\Mihomo\Controller::connectionBreakdown($groupRows, 'outbound', '');
+        expect(array_column($byOutbound['summary']['rows'], 'name') === ['01', '1'], 'Numeric names preserve their exact spelling');
+        $many = array_map(fn ($n) => ['rule' => 'policy-' . $n, 'upload' => $n], range(1, 20));
+        $small = \OPNsense\Mihomo\Controller::connectionBreakdown([$many[0]], 'rule', '');
+        $rank = \OPNsense\Mihomo\Controller::connectionBreakdown($many, 'rule', '');
+        $pinned = \OPNsense\Mihomo\Controller::connectionBreakdown($many, 'rule', $small['summary']['rows'][0]['key']);
+        expect(count($rank['summary']['rows']) === 8 && $rank['summary']['total'] === 20 &&
+            $rank['summary']['upload'] === 210 && $pinned['summary']['rows'][8]['name'] === 'policy-1',
+            'Bounded top eight, all-group denominator and a selected group that slips below the cutoff');
+        $search->request = new ConnectionSearchRequest(['connectionGroup' => 'sourceIP']);
         \OPNsense\Mihomo\ControllerHttpFixture::$status = 503;
         $page = $search->connectionsAction();
+        expect($page['breakdown'] === null, 'Failed snapshot invalidates group data');
         expect($search->searchInput[0] === [] && $page['ready'] === false, 'Unavailable controller provides no stale connections');
     } finally {
         \OPNsense\Mihomo\ControllerHttpFixture::$status = 200;

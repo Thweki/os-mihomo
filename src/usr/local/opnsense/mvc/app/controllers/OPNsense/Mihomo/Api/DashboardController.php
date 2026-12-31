@@ -186,13 +186,24 @@ class DashboardController extends ApiControllerBase
         $scope = $this->param('connectionScope', 'all');
         $fields = is_string($scope) && isset($searchFields[$scope]) ? $searchFields[$scope] : $searchFields['all'];
 
+        $by = $this->param('connectionGroup', '');
+        $selected = $this->param('connectionGroupKey', '');
+        $extra = [];
+        if ($by !== '' || $selected !== '') {
+            $view = $result['ready'] ? Controller::connectionBreakdown($result['rows'], $by, $selected) : null;
+            $extra['breakdown'] = $view['summary'] ?? null;
+            $result['rows'] = $view['rows'] ?? [];
+            if ($view === null) {
+                $result['ready'] = false;
+            }
+        }
         $rows = $this->searchRecordsetBase(
             $result['rows'],
             $fields,
             'start'
         );
 
-        return $rows + [
+        return $rows + $extra + [
             'downloadTotal' => (int)($result['downloadTotal'] ?? 0),
             'uploadTotal' => (int)($result['uploadTotal'] ?? 0),
             'memory' => (int)($result['memory'] ?? 0),

@@ -2494,8 +2494,48 @@ msgstr ""
 msgid "Use at most 160 characters for a local note."
 msgstr ""
 
-msgid "Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection."
+msgid "Address searches both endpoints and ports. Host includes sniffed names. Process matches a reported name or path. Close all ignores table search and is disabled while filtering by group."
 msgstr ""
 
 msgid "Verified core process age in hours:minutes:seconds, sampled every 30 seconds. Hours may exceed 24."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Loading active connection groups…"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Not reported"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Groups shown"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Clear group filter"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Filtered group"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "This group has no active connections in the current snapshot."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Shares use downloaded plus uploaded bytes for all active connections in this snapshot. The top eight groups and any selected group are shown. Select a group to filter the table. Table search and paging do not change the totals."
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "No grouping"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Outbound group"
+msgstr ""
+
+#: src/usr/local/opnsense/mvc/app/views/OPNsense/Mihomo/index.volt
+msgid "Group active connections by"
 msgstr ""
