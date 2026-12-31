@@ -330,6 +330,67 @@ class Controller
         return $snapshot + ['rows' => $rows];
     }
 
+    /**
+     * Aggregate the same live snapshot used by the grid, before search and paging.
+     * Selection is exact. Never expand a stale or malformed selection to all rows.
+     */
+    public static function connectionBreakdown(array $rows, mixed $field, mixed $selected): ?array
+    {
+        if (!in_array($field, ['outbound', 'rule', 'sourceIP', 'process', 'network'], true)
+            || !is_string($selected) || ($selected !== '' && !preg_match('/^[0-9a-f]{64}$/D', $selected))) {
+            return null;
+        }
+        $groups = [];
+        $matches = [];
+        $download = $upload = 0;
+        foreach ($rows as $row) {
+            $name = (string)($row[$field] ?? '');
+            if ($field === 'sourceIP') {
+                $name = filter_var($name, FILTER_VALIDATE_IP) ? inet_ntop(inet_pton($name)) : '';
+            }
+            // An opaque, field-specific identifier survives WebGUI HTML encoding
+            // and also lets the unreported-name group be selected explicitly.
+            if (!isset($groups[$name])) {
+                $groups[$name] = [
+                    'key' => hash('sha256', $field . "\0" . $name),
+                    'name' => $name, 'count' => 0, 'download' => 0, 'upload' => 0,
+                ];
+            }
+            $down = max(0, (int)($row['download'] ?? 0));
+            $up = max(0, (int)($row['upload'] ?? 0));
+            $download += $down;
+            $upload += $up;
+            $groups[$name]['count']++;
+            $groups[$name]['download'] += $down;
+            $groups[$name]['upload'] += $up;
+            if ($groups[$name]['key'] === $selected) {
+                $matches[] = $row;
+            }
+        }
+        $groups = array_values($groups);
+        usort($groups, static function ($a, $b) {
+            return (($b['download'] + $b['upload']) <=> ($a['download'] + $a['upload']))
+                ?: ($b['count'] <=> $a['count']) ?: strcmp($a['name'], $b['name']);
+        });
+        $top = array_slice($groups, 0, 8);
+        if ($matches && !in_array($selected, array_column($top, 'key'), true)) {
+            // Keep a selected group visible if the live ranking changes.
+            foreach ($groups as $group) {
+                if ($group['key'] === $selected) {
+                    $top[] = $group;
+                    break;
+                }
+            }
+        }
+        return [
+            'rows' => $selected === '' ? $rows : $matches,
+            'summary' => [
+                'field' => $field, 'selected' => $selected, 'total' => count($groups),
+                'count' => count($rows), 'download' => $download, 'upload' => $upload, 'rows' => $top,
+            ],
+        ];
+    }
+
     private static function bareConnectionIp(mixed $value): string
     {
         return is_string($value) && filter_var($value, FILTER_VALIDATE_IP) !== false ? $value : '';

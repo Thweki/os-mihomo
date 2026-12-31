@@ -1996,8 +1996,38 @@ msgstr "最多可保存 20 个快照，请先删除一个。"
 msgid "Use at most 160 characters for a local note."
 msgstr "本地备注不能超过 160 个字符。"
 
-msgid "Use the table search box. Address matches source or destination IP and port; Host includes sniffed names; Process matches name or path when reported by Mihomo. Close all still closes every connection."
-msgstr "请使用表格搜索框。地址匹配源或目标 IP 及端口；主机包含嗅探到的名称；进程匹配 Mihomo 提供的进程名或路径。“关闭全部”仍会关闭所有连接。"
+msgid "Address searches both endpoints and ports. Host includes sniffed names. Process matches a reported name or path. Close all ignores table search and is disabled while filtering by group."
+msgstr "地址搜索两端 IP 和端口，主机包含嗅探名称，进程匹配已上报的名称或路径。“关闭全部”不受表格搜索限制，筛选分组时禁用。"
 
 msgid "Verified core process age in hours:minutes:seconds, sampled every 30 seconds. Hours may exceed 24."
 msgstr "已核实的内核进程运行时长，格式为小时:分钟:秒，每 30 秒采样一次。小时数可超过 24。"
+
+msgid "Loading active connection groups…"
+msgstr "正在载入活动连接分组…"
+
+msgid "Not reported"
+msgstr "未上报"
+
+msgid "Groups shown"
+msgstr "显示分组"
+
+msgid "Clear group filter"
+msgstr "清除分组筛选"
+
+msgid "Filtered group"
+msgstr "当前筛选分组"
+
+msgid "This group has no active connections in the current snapshot."
+msgstr "当前快照中此分组已没有活动连接。"
+
+msgid "Shares use downloaded plus uploaded bytes for all active connections in this snapshot. The top eight groups and any selected group are shown. Select a group to filter the table. Table search and paging do not change the totals."
+msgstr "占比按本次快照中全部活动连接的下载与上传字节之和计算。显示前八组及已选分组。选择一组可筛选下方明细，表格搜索和分页不改变汇总。"
+
+msgid "No grouping"
+msgstr "不分组"
+
+msgid "Outbound group"
+msgstr "出站分组"
+
+msgid "Group active connections by"
+msgstr "活动连接分组依据"

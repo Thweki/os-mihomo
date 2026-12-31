@@ -705,6 +705,116 @@
             if (replacement) { replacement.focus({preventScroll: true}); }
         }
     }
+    // One snapshot powers both the grid and the optional overview. The identity
+    // is independent of a translated or HTML-escaped display name.
+    class ConnectionBreakdown {
+        constructor(select, container, labels, reload) {
+            this.select = select;
+            this.container = container;
+            this.labels = labels;
+            this.reload = reload;
+            this.field = '';
+            this.key = '';
+            this.firstPage = false;
+            select.value = '';
+            select.onchange = () => {
+                this.field = select.value;
+                this.choose('');
+            };
+        }
+        choose(key) {
+            this.key = key;
+            this.firstPage = true;
+            this.reload();
+        }
+        request(request) {
+            delete request.connectionGroup;
+            delete request.connectionGroupKey;
+            if (this.firstPage) {
+                request.current = 1;
+                this.firstPage = false;
+            }
+            if (this.field) {
+                request.connectionGroup = this.field;
+                if (this.key) { request.connectionGroupKey = this.key; }
+            }
+            return request;
+        }
+        begin() {
+            this.container.hidden = !this.field;
+            this.container.replaceChildren();
+            if (this.field) { this.message(this.labels.loading); }
+        }
+        message(text) {
+            const doc = this.container.ownerDocument;
+            this.container.replaceChildren(element(doc, 'p', {class: 'text-muted', role: 'status'}, text));
+            if (this.key) { this.resetButton(); }
+        }
+        resetButton() {
+            const reset = element(this.container.ownerDocument, 'button',
+                {type: 'button', class: 'btn btn-xs btn-default breakdown-reset'}, this.labels.reset);
+            reset.onclick = () => { this.select.focus({preventScroll: true}); this.choose(''); };
+            this.container.appendChild(reset);
+        }
+        accept(response) {
+            const summary = response && response.breakdown;
+            if (!this.field) { return !summary; }
+            if (!response || response.ready !== true || !Array.isArray(response.rows) || !summary ||
+                summary.field !== this.field || summary.selected !== this.key || !Array.isArray(summary.rows)) {
+                this.message(this.labels.unavailable);
+                return false;
+            }
+            this.render(summary);
+            return true;
+        }
+        render(summary) {
+            const doc = this.container.ownerDocument;
+            const el = (tag, attrs, text) => element(doc, tag, attrs, text);
+            const labels = this.labels;
+            const list = el('div', {class: 'breakdown-groups'});
+            const selected = summary.rows.find(row => row.key === this.key);
+            const combined = Number(summary.download) + Number(summary.upload);
+            const nameOf = row => decodeApiText(row.name) || labels.unknown;
+            const headline = el('div', {class: 'breakdown-summary', role: 'status'});
+            const status = this.key && !selected ? labels.gone : !summary.count ? labels.empty :
+                [labels.connections + ' ' + summary.count.toLocaleString(),
+                    labels.groups + ' ' + summary.rows.length + ' / ' + summary.total,
+                    '↓ ' + formatBytes(summary.download), '↑ ' + formatBytes(summary.upload)].join('  ·  ');
+            headline.appendChild(el('strong', {}, status));
+            if (selected) { headline.appendChild(el('span', {}, labels.filter + ' · ' + nameOf(selected))); }
+            this.container.replaceChildren(headline);
+            if (this.key) { this.resetButton(); }
+            summary.rows.forEach(row => {
+                const active = row.key === this.key;
+                const fraction = combined > 0 ? Math.min(1, Math.max(0, (Number(row.download) + Number(row.upload)) / combined)) : 0;
+                const share = fraction.toLocaleString(undefined, {style: 'percent', maximumFractionDigits: 1});
+                const button = el('button', {type: 'button', class: 'breakdown-group btn btn-default',
+                    title: nameOf(row), 'aria-pressed': active, 'data-group': row.key});
+                button.setAttribute('aria-label', [nameOf(row), share, labels.connections + ' ' + row.count,
+                    labels.download + ' ' + formatBytes(row.download), labels.upload + ' ' + formatBytes(row.upload)].join(', '));
+                const head = el('span', {class: 'breakdown-name'});
+                head.appendChild(el('strong', {}, nameOf(row)));
+                head.appendChild(el('span', {}, share));
+                button.appendChild(head);
+                const bar = el('span', {class: 'breakdown-bar', 'aria-hidden': 'true'});
+                bar.appendChild(el('span', {style: 'width:' + (100 * fraction).toFixed(2) + '%'}));
+                button.appendChild(bar);
+                const metrics = el('span', {class: 'breakdown-metrics'});
+                metrics.appendChild(el('span', {}, labels.connections + ' ' + row.count.toLocaleString()));
+                metrics.appendChild(el('span', {}, '↓ ' + formatBytes(row.download)));
+                metrics.appendChild(el('span', {}, '↑ ' + formatBytes(row.upload)));
+                button.appendChild(metrics);
+                button.onclick = () => {
+                    this.select.focus({preventScroll: true});
+                    this.choose(active ? '' : row.key);
+                };
+                list.appendChild(button);
+            });
+            if (summary.rows.length) { this.container.appendChild(list); }
+            this.container.appendChild(el('p', {class: 'help-block'}, labels.help));
+        }
+    }
+
     function renderConnectionClients(container, summary, labels) {
         const doc = container.ownerDocument, el = (tag, attrs, text) => element(doc, tag, attrs, text);
         if (!summary || !summary.rows.length) {
@@ -742,5 +852,5 @@
         probe.remove();
         return {text, down, up, grid: border};
     }
-    return {formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport, automaticTestNames, ProxySnapshots, planProxySnapshot, fastestProxy, proxyGroupSignature, renderConnectionClients, formatUptime, emptyProxyGroups, ProxyNotes};
+    return {ConnectionBreakdown, formatBytes, formatTrafficTotal, TrafficTotals, TrafficHistory, summarizeProxyLatency, theme, decodeApiText, exportSelections, logLevel, filterLogLines, ruleMatchText, copyText, Poller, runLimited, element, normalizeProxyQuery, filterProxyGroups, fullProxyGroupTestNames, renderProxyGroups, ProxyFavorites, comparisonReport, automaticTestNames, ProxySnapshots, planProxySnapshot, fastestProxy, proxyGroupSignature, renderConnectionClients, formatUptime, emptyProxyGroups, ProxyNotes};
 }));

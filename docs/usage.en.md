@@ -21,6 +21,12 @@
 | See which rules are loaded | **Runtime rules** under **Policy Routing** lists top-level rules loaded by Mihomo. **Current forwarding** shows observed PF rules. Check from a client because rule order, exceptions and core policy can affect actual traffic. |
 | Update a subscription or diagnose a problem | **Subscription** shows task progress, exit status and last success. **Log File** filters loaded logs by source, text and severity and can download the filtered result. |
 
+### Find which connections account for traffic
+
+In **Active Connections**, group by outbound, rule, source IP, process or network. The grid and breakdown share one snapshot on each table refresh. The share uses total downloaded and uploaded bytes for currently open connections. It does not measure instantaneous speed or billing-period usage.
+
+Select a group to narrow the table and then search by host, address or process. Cards keep the full ranking, showing the top eight plus the selected group if necessary. A group with no remaining connections leaves the table empty until you clear the filter. **Close all** is disabled during group filtering. **Close visible** still applies only to the visible page. Reloading the dashboard resets grouping.
+
 Proxy selection snapshots store group and member names for manual selection groups in the browser. Preview before restoring. If a restore fails partway, completed changes remain applied. Favorites, notes and selection snapshots are removed when you clear the browser's site data.
 
 ## Change settings and recover configuration
